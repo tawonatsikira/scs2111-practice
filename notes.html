@@ -210,7 +210,63 @@ details.k{background:var(--soft);margin:12px 0;padding:8px 12px;border-left:4px 
 <td>1022</td>
 </tr>
 </tbody>
-</table></div><div class="c"><h3>FLSM: equal-sized subnets <span class="d">calculate</span></h3><p><strong>FLSM</strong> (Fixed-Length Subnet Masking): every subnet from a network uses the <strong>same mask</strong>, so all subnets are the same size. Sized by the <strong>largest</strong> requirement.</p>
+</table></div><div class="c"><h3>VLSM design (priority) <span class="d">calculate</span></h3><p><strong>VLSM</strong> (Variable-Length Subnet Masking): different subnets of the same network use <strong>different masks</strong>, each sized to its real host requirement. The modern standard (“subnet a subnet”).</p>
+<p><strong>Golden rule: allocate the largest subnet first.</strong></p>
+<p><strong>7-step method (slides):</strong> 1 list subnets and hosts; 2 sort largest to smallest; 3 convert each host count to the smallest sufficient mask; 4 start at the base address; 5 assign the largest (block = 2^h); 6 next free address = current + block size; 7 repeat and verify no overlaps.</p>
+<p><strong>Boundary rule:</strong> a subnet’s network address must be a multiple of its block size (/27: multiples of 32; /30: multiples of 4).</p>
+<p><strong>Common mistakes:</strong> small subnets first; ignoring block boundaries (a /27 at .10); forgetting the -2; rounding host bits down; not checking the “next free address” chain.</p></div><div class="c"><h3>FLSM versus VLSM <span class="d">compare</span></h3><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>FLSM</th>
+<th>VLSM</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Masks</td>
+<td>One mask for all subnets</td>
+<td>Different masks, sized to need</td>
+</tr>
+<tr class="even">
+<td>Subnet sizes</td>
+<td>All equal</td>
+<td>Vary</td>
+</tr>
+<tr class="odd">
+<td>Driver</td>
+<td>Largest requirement</td>
+<td>Each subnet’s own requirement</td>
+</tr>
+<tr class="even">
+<td>Address waste</td>
+<td>High</td>
+<td>Low</td>
+</tr>
+<tr class="odd">
+<td>Complexity</td>
+<td>Simple, easy mental maths</td>
+<td>More planning</td>
+</tr>
+<tr class="even">
+<td>Routing protocols</td>
+<td>Works with classful protocols (RIPv1)</td>
+<td>Needs protocols that carry the mask</td>
+</tr>
+<tr class="odd">
+<td>Use today</td>
+<td>Small uniform networks, labs, teaching</td>
+<td>Standard in modern networks</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Slide example (192.168.1.0/24, needs 50, 25, 10, 2):</strong> FLSM must use /26 for all four (62 usable each, 248 in total, 161 unused of 248 usable). VLSM uses /26, /27, /28, /30 and consumes only 116 addresses of the 256. Same requirements, very different efficiency.</p>
+<p>How to recognise: all masks identical = FLSM; mixed masks = VLSM.</p></div><div class="c"><h3>FLSM: equal-sized subnets <span class="d">calculate</span></h3><p><strong>FLSM</strong> (Fixed-Length Subnet Masking): every subnet from a network uses the <strong>same mask</strong>, so all subnets are the same size. Sized by the <strong>largest</strong> requirement.</p>
 <p><strong>Splitting into equal subnets (the exam method):</strong> borrowed bits b with 2^b &gt;= subnets; new prefix; block size; then a table.</p>
 <table>
 <colgroup>
@@ -275,63 +331,7 @@ details.k{background:var(--soft);margin:12px 0;padding:8px 12px;border-left:4px 
 <li><strong>Same subnet?</strong> AND both addresses with the mask; equal results mean the same subnet.</li>
 <li><strong>Is it private or public?</strong> Compare with 10/8, 172.16/12, 192.168/16.</li>
 </ul>
-<p>Always write the working briefly; a bare list earns less than a list with the range.</p></div><div class="c"><h3>VLSM design <span class="d">calculate</span></h3><p><strong>VLSM</strong> (Variable-Length Subnet Masking): different subnets of the same network use <strong>different masks</strong>, each sized to its real host requirement. The modern standard (“subnet a subnet”).</p>
-<p><strong>Golden rule: allocate the largest subnet first.</strong></p>
-<p><strong>7-step method (slides):</strong> 1 list subnets and hosts; 2 sort largest to smallest; 3 convert each host count to the smallest sufficient mask; 4 start at the base address; 5 assign the largest (block = 2^h); 6 next free address = current + block size; 7 repeat and verify no overlaps.</p>
-<p><strong>Boundary rule:</strong> a subnet’s network address must be a multiple of its block size (/27: multiples of 32; /30: multiples of 4).</p>
-<p><strong>Common mistakes:</strong> small subnets first; ignoring block boundaries (a /27 at .10); forgetting the -2; rounding host bits down; not checking the “next free address” chain.</p></div><div class="c"><h3>FLSM versus VLSM <span class="d">compare</span></h3><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th></th>
-<th>FLSM</th>
-<th>VLSM</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Masks</td>
-<td>One mask for all subnets</td>
-<td>Different masks, sized to need</td>
-</tr>
-<tr class="even">
-<td>Subnet sizes</td>
-<td>All equal</td>
-<td>Vary</td>
-</tr>
-<tr class="odd">
-<td>Driver</td>
-<td>Largest requirement</td>
-<td>Each subnet’s own requirement</td>
-</tr>
-<tr class="even">
-<td>Address waste</td>
-<td>High</td>
-<td>Low</td>
-</tr>
-<tr class="odd">
-<td>Complexity</td>
-<td>Simple, easy mental maths</td>
-<td>More planning</td>
-</tr>
-<tr class="even">
-<td>Routing protocols</td>
-<td>Works with classful protocols (RIPv1)</td>
-<td>Needs protocols that carry the mask</td>
-</tr>
-<tr class="odd">
-<td>Use today</td>
-<td>Small uniform networks, labs, teaching</td>
-<td>Standard in modern networks</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Slide example (192.168.1.0/24, needs 50, 25, 10, 2):</strong> FLSM must use /26 for all four (62 usable each, 248 in total, 161 unused of 248 usable). VLSM uses /26, /27, /28, /30 and consumes only 116 addresses of the 256. Same requirements, very different efficiency.</p>
-<p>How to recognise: all masks identical = FLSM; mixed masks = VLSM.</p></div><div class="c"><h3>IPv4 versus IPv6, and why IPv6 <span class="d">compare</span></h3><table>
+<p>Always write the working briefly; a bare list earns less than a list with the range.</p></div><div class="c"><h3>IPv4 versus IPv6, and why IPv6 <span class="d">compare</span></h3><table>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
