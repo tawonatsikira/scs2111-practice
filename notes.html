@@ -1,0 +1,1954 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCS 2111 study notes</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--grey:light-dark(#666,#9a9a9a);--line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f4f4f4,#181818);--red:light-dark(#e4002b,#ff3d5c)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+main{max-width:780px;margin:0 auto;padding:16px}
+h1{font-size:30px;margin:10px 0 4px}h2{font-size:24px;margin:34px 0 4px;padding-top:10px;border-top:4px solid var(--ink)}
+h2.tierh{border-top:4px dashed var(--grey);color:var(--grey)}
+h3{font-size:18px;margin:20px 0 4px}.d,.src,.t{font-size:13px;color:var(--grey);font-weight:400}.t{border:1px dashed var(--grey);padding:1px 5px}
+.c{border-bottom:1px solid var(--line);padding-bottom:6px}
+table{border-collapse:collapse;display:block;overflow-x:auto;font-size:15px;margin:6px 0}td,th{border-bottom:1px solid var(--line);padding:5px 10px 5px 0;text-align:left;vertical-align:top}
+pre{white-space:pre;overflow-x:auto;background:var(--soft);padding:10px;font-size:13px;line-height:1.35}code{font-size:14px}
+details.k{background:var(--soft);margin:12px 0;padding:8px 12px;border-left:4px solid var(--red)}summary{cursor:pointer;font-weight:700}
+.ka{border-top:1px solid var(--line);margin-top:8px}
+#toc li{margin:3px 0}a{color:var(--ink)}.top{font-size:14px;text-align:right}
+</style></head><body><main>
+<h1>SCS 2111 study notes</h1>
+<p class="src">Same content as the <a href="./">practice site</a>, in study order: subnetting first. Each topic ends with Mr Mahute's and the in-class test's questions: try them before opening the answer.</p>
+<nav id="toc"><h2>Contents</h2><ol><li><a href="#T6">IP addressing and subnetting</a></li><li><a href="#T4">Protocols, OSI and TCP/IP</a></li><li><a href="#T5">Transport layer: TCP, UDP, ports</a> <span class=t>surface level</span></li><li><a href="#T13">Switching and routing</a></li><li><a href="#T11">Network services and server roles</a></li><li><a href="#T12">Network design and troubleshooting</a></li><li><a href="#T15">Network security (core)</a></li><li><a href="#T16">Emerging technologies and trends</a></li><li><a href="#T8">Multiplexing</a></li><li><a href="#T1">Introduction to data communications</a></li><li><a href="#T2">Networks</a></li><li><a href="#T3">Interconnecting devices</a></li><li><a href="#T7">Transmission media</a></li><li><a href="#T10">Wireless networks</a></li><li><a href="#T14">Error detection and control</a></li><li><a href="#T9">Signals basics, bandwidth, throughput and latency</a> <span class=t>surface level</span></li><li><a href="#T17">Mobile/cellular communication and multiple access</a> <span class=t>surface level</span></li><li><a href="#T18">WAN technologies</a> <span class=t>surface level</span></li><li><a href="#T19">Sidelined link-layer extras</a> <span class=t>sidelined</span></li><li><a href="#T20">Data encoding (NRZ and Manchester)</a> <span class=t>sidelined</span></li></ol></nav>
+<section id="T6"><h2>1. IP addressing and subnetting</h2><p class="src">From: IP addresses handout, FLSM/VLSM deck, Mahute Aug 2026, in-class test, student mock papers 1-3, older papers</p><div class="c"><h3>IPv4 address structure and notation <span class="d">explain</span></h3><p>An <strong>IPv4 address</strong> is a <strong>32-bit</strong> number that identifies a device (host or router interface) on a network, like a postal address. It is written in <strong>dotted decimal</strong>: four <strong>octets</strong> (bytes) of 8 bits, each 0 to 255, separated by dots.</p>
+<p>Example: 192.168.1.10 = 11000000.10101000.00000001.00001010.</p>
+<ul>
+<li>Address space = 2^32 = 4 294 967 296 (about 4.3 billion) addresses.</li>
+<li>Every address has a <strong>network part</strong> (which network) and a <strong>host part</strong> (which device on it).</li>
+<li>Binary place values in an octet: 128 64 32 16 8 4 2 1. For 200: 128 + 64 + 8 = 200 so 11001000.</li>
+<li>IP addresses identify the source and destination of data sent with the Internet Protocol. The handout’s example is 216.58.216.164 (Google’s front page).</li>
+</ul></div><div class="c"><h3>Address classes A to E <span class="d">explain</span></h3><p>The <strong>first octet</strong> decides the class. Only A, B and C are given to hosts; D and E have other uses.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Class</th>
+<th>First octet</th>
+<th>Leading bits</th>
+<th>Network / host bits</th>
+<th>Default mask</th>
+<th>Hosts per network</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>1 - 126</td>
+<td>0</td>
+<td>8 / 24</td>
+<td>255.0.0.0 (/8)</td>
+<td>about 16 million (16 777 214)</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>128 - 191</td>
+<td>10</td>
+<td>16 / 16</td>
+<td>255.255.0.0 (/16)</td>
+<td>about 65 000 (65 534)</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>192 - 223</td>
+<td>110</td>
+<td>24 / 8</td>
+<td>255.255.255.0 (/24)</td>
+<td>254</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td>224 - 239</td>
+<td>1110</td>
+<td>n/a</td>
+<td>n/a</td>
+<td><strong>Multicast</strong> groups</td>
+</tr>
+<tr class="odd">
+<td>E</td>
+<td>240 - 254</td>
+<td>1111</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>Experimental / future use</td>
+</tr>
+</tbody>
+</table>
+<p>Classes were built around network size: A for few networks with very many hosts, C for many networks with few hosts. Two hosts are on the same network (classful) if the <strong>network part</strong> matches: 10.50.120.7 and 10.47.8.4 (both Class A, network 10) are together; 11.5.4.3 is not.</p></div><div class="c"><h3>Special addresses (network, broadcast, loopback, 0.0.0.0) <span class="d">define</span></h3><ul>
+<li><strong>Network address</strong>: all host bits 0 (e.g. 192.168.1.0/24). Names the network; <strong>not assignable</strong> to a host.</li>
+<li><strong>Directed broadcast address</strong>: all host bits 1 (e.g. 192.168.1.255/24). Reaches every host on that network; not assignable.</li>
+<li><strong>Limited broadcast 255.255.255.255</strong>: all hosts on the local network.</li>
+<li><strong>Loopback 127.0.0.0/8</strong>: traffic sent to <strong>127.0.0.1</strong> (“localhost”) never leaves the machine. Used to test the local TCP/IP stack. This is why Class A stops at 126.</li>
+<li><strong>0.0.0.0</strong>: “this host / unspecified address”, used by a host that has no address yet (for example while it asks DHCP for one).</li>
+</ul>
+<p>That is why usable hosts = 2^h - 2: the network and broadcast addresses are taken.</p></div><div class="c"><h3>Public and private addresses <span class="d">explain</span></h3><p>A <strong>public</strong> IP address is globally unique and routable on the Internet (allocated through registries and ISPs). A <strong>private</strong> address is for use inside a LAN only; routers on the Internet do not forward it, and many organisations can reuse the same ranges.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Class</th>
+<th>Private range (RFC 1918)</th>
+<th>Prefix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>10.0.0.0 - 10.255.255.255</td>
+<td>10.0.0.0/8</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>172.16.0.0 - 172.31.255.255</td>
+<td>172.16.0.0/12</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>192.168.0.0 - 192.168.255.255</td>
+<td>192.168.0.0/16</td>
+</tr>
+</tbody>
+</table>
+<p>Private hosts reach the Internet through <strong>NAT</strong> on the router, which translates the private address to a public one.</p>
+<p>Advantages of private addressing: saves public addresses, adds a measure of security (hosts are not directly reachable), and lets you number a LAN freely. Anything else (e.g. 8.8.8.8, 41.x.x.x) is public. Note 172.32.x.x is public: only 172.16 to 172.31 is private.</p></div><div class="c"><h3>APIPA (169.254.x.x) <span class="d">explain</span></h3><p><strong>APIPA</strong> (Automatic Private IP Addressing) is a <strong>link-local</strong> address a Windows host gives itself, in the range <strong>169.254.0.0/16</strong> (mask 255.255.0.0), when it is set to obtain an address automatically but <strong>no DHCP server answers</strong>.</p>
+<ul>
+<li>The host picks a random 169.254.x.x address and checks that it is unused.</li>
+<li>It can talk to other APIPA hosts on the <strong>same local link only</strong>; there is <strong>no default gateway</strong>, so no Internet or other networks.</li>
+<li>Seeing 169.254.x.x in <code>ipconfig</code> means <strong>DHCP failed</strong>.</li>
+</ul>
+<p><strong>Troubleshooting steps:</strong> check the cable and the switch port or Wi-Fi link; check the DHCP server is running and has free addresses in its pool; check any DHCP relay; run <code>ipconfig /release</code> then <code>ipconfig /renew</code>; use <code>ping</code> to test the gateway and server; as a last resort set a static address.</p></div><div class="c"><h3>Subnet mask and the AND operation <span class="d">calculate</span></h3><p>A <strong>subnet mask</strong> is a 32-bit number of consecutive 1s followed by 0s. The 1s mark the <strong>network (and subnet) part</strong>, the 0s mark the <strong>host part</strong>. 255.255.255.0 = /24 (24 ones).</p>
+<p><strong>Finding the network address:</strong> write the IP address and the mask in binary and <strong>AND</strong> them bit by bit (1 AND 1 = 1; anything else = 0).</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>Binary</th>
+<th>Decimal</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>IP</td>
+<td>11000000.10101000.00000001.01100100</td>
+<td>192.168.1.100</td>
+</tr>
+<tr class="even">
+<td>Mask</td>
+<td>11111111.11111111.11111111.00000000</td>
+<td>255.255.255.0</td>
+</tr>
+<tr class="odd">
+<td>AND</td>
+<td>11000000.10101000.00000001.00000000</td>
+<td>192.168.1.0</td>
+</tr>
+</tbody>
+</table>
+<p>Two hosts are on the <strong>same subnet</strong> if ANDing each with the mask gives the <strong>same network address</strong>. If not, they need a <strong>router</strong> to talk.</p>
+<p>Common masks: /24 = 255.255.255.0, /25 = .128, /26 = .192, /27 = .224, /28 = .240, /29 = .248, /30 = .252.</p></div><div class="c"><h3>Default gateway <span class="d">define</span></h3><p>The <strong>default gateway</strong> is the IP address of the <strong>router interface</strong> on the host’s own subnet. A host sends every packet whose destination is <strong>outside its own subnet</strong> to the gateway, which forwards it towards the destination (another subnet or the Internet).</p>
+<p>How a host decides: AND the destination address with the host’s own mask. If the result equals the host’s network address, the destination is local (deliver directly). If not, send it to the default gateway.</p>
+<p>The gateway must be an address inside the host’s own subnet (commonly the first or last usable address, e.g. 192.168.1.1). With <strong>no gateway</strong> configured, the host can talk only on its own subnet (as with an APIPA address). Set manually, or handed out by DHCP.</p></div><div class="c"><h3>CIDR (classless addressing) <span class="d">explain</span></h3><p><strong>CIDR</strong> (Classless Inter-Domain Routing, 1993) drops the fixed class boundaries. An address is written <strong>a.b.c.d/n</strong>, where <strong>n</strong> is the number of network bits (the prefix length) and can be any value from 0 to 32.</p>
+<ul>
+<li>192.168.20.0/26 means a 26-bit network part and 6 host bits.</li>
+<li>Block size = 2^(32 - n) addresses; usable hosts = 2^(32 - n) - 2.</li>
+<li>The first address of a block is a multiple of the block size.</li>
+</ul>
+<p><strong>Why it exists:</strong> classful addressing wasted space (a firm needing 300 hosts was given a Class B of 65 534). CIDR allocates the right-sized block, slows address exhaustion, and lets routers <strong>aggregate</strong> many routes into one entry.</p>
+<p>Subnetting and CIDR use the same idea: the slash number is the mask.</p></div><div class="c"><h3>Subnetting basics, host bits and the formulas <span class="d">calculate</span></h3><p><strong>Subnetting</strong> splits one network into smaller logical subnets. Benefits: smaller broadcast domains, better security, organised addressing, easier management.</p>
+<p><strong>Formulas (from the slides):</strong> - Hosts: <strong>2^h - 2 &gt;= N</strong> (N = hosts required, h = host bits; the -2 is the network and broadcast addresses). - <strong>Mask = 32 - h</strong>, <strong>Block size = 2^h</strong>. - Subnets: 2^b &gt;= number needed (b = borrowed bits); new prefix = old + b. - Log method: <strong>h = ceil(log2(N + 2))</strong>. Trap: if N + 2 is an exact power of 2 do not round up (62 hosts: 64 = 2^6, so h = 6).</p>
+<p><strong>Cheat sheet</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>Mask</th>
+<th>/30</th>
+<th>/29</th>
+<th>/28</th>
+<th>/27</th>
+<th>/26</th>
+<th>/25</th>
+<th>/24</th>
+<th>/23</th>
+<th>/22</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Block</td>
+<td>4</td>
+<td>8</td>
+<td>16</td>
+<td>32</td>
+<td>64</td>
+<td>128</td>
+<td>256</td>
+<td>512</td>
+<td>1024</td>
+</tr>
+<tr class="even">
+<td>Usable</td>
+<td>2</td>
+<td>6</td>
+<td>14</td>
+<td>30</td>
+<td>62</td>
+<td>126</td>
+<td>254</td>
+<td>510</td>
+<td>1022</td>
+</tr>
+</tbody>
+</table></div><div class="c"><h3>FLSM: equal-sized subnets <span class="d">calculate</span></h3><p><strong>FLSM</strong> (Fixed-Length Subnet Masking): every subnet from a network uses the <strong>same mask</strong>, so all subnets are the same size. Sized by the <strong>largest</strong> requirement.</p>
+<p><strong>Splitting into equal subnets (the exam method):</strong> borrowed bits b with 2^b &gt;= subnets; new prefix; block size; then a table.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>/24 split into</th>
+<th>Borrowed bits</th>
+<th>New mask</th>
+<th>Block</th>
+<th>Usable per subnet</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2</td>
+<td>1</td>
+<td>/25 (.128)</td>
+<td>128</td>
+<td>126</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>2</td>
+<td>/26 (.192)</td>
+<td>64</td>
+<td>62</td>
+</tr>
+<tr class="odd">
+<td>8</td>
+<td>3</td>
+<td>/27 (.224)</td>
+<td>32</td>
+<td>30</td>
+</tr>
+<tr class="even">
+<td>16</td>
+<td>4</td>
+<td>/28 (.240)</td>
+<td>16</td>
+<td>14</td>
+</tr>
+</tbody>
+</table>
+<p>Each network = previous + block size. Broadcast = next network - 1. Always show: mask, block size, then the table of network, first host, last host, broadcast.</p></div><div class="c"><h3>Network, broadcast and usable range of a given host <span class="d">calculate</span></h3><p>Given a host such as 10.45.77.130/26, find its subnet:</p>
+<ol type="1">
+<li>Mask from the prefix (/26 = 255.255.255.192).</li>
+<li>Host bits = 32 - 26 = 6, so block size = 64.</li>
+<li>In the interesting octet (the one where the mask is not 255 or 0), find the multiple of the block at or below the host value: 130 sits in 128 - 191, so the network is 10.45.77.<strong>128</strong>.</li>
+<li><strong>Broadcast</strong> = next network - 1 = 10.45.77.<strong>191</strong>.</li>
+<li><strong>Usable range</strong> = .129 to .190. <strong>Usable hosts</strong> = 2^6 - 2 = 62.</li>
+</ol>
+<p>Also be ready to say the <strong>total</strong> addresses (64) as well as the usable hosts (62), because wording varies (“number of hosts”). If the mask covers more than one octet’s worth of change (e.g. /20), the step happens in the third octet.</p></div><div class="c"><h3>Listing usable hosts, counting hosts and subnets, validity checks <span class="d">calculate</span></h3><ul>
+<li><strong>List N usable IPs</strong> in a network (the in-class test style: “given 192.168.5.0/24, list 5 usable addresses”): find the network and broadcast first, then give any addresses strictly between them, e.g. 192.168.5.1 to 192.168.5.5. State the range 192.168.5.1 - 192.168.5.254 to show you know the limits.</li>
+<li><strong>Is an address valid for a host?</strong> It must be inside the range, and must not be the network address or the broadcast address.</li>
+<li><strong>How many hosts?</strong> 2^h - 2. <strong>How many subnets?</strong> 2^b where b = borrowed bits (e.g. /25 from a Class C: 2 subnets).</li>
+<li><strong>Same subnet?</strong> AND both addresses with the mask; equal results mean the same subnet.</li>
+<li><strong>Is it private or public?</strong> Compare with 10/8, 172.16/12, 192.168/16.</li>
+</ul>
+<p>Always write the working briefly; a bare list earns less than a list with the range.</p></div><div class="c"><h3>VLSM design <span class="d">calculate</span></h3><p><strong>VLSM</strong> (Variable-Length Subnet Masking): different subnets of the same network use <strong>different masks</strong>, each sized to its real host requirement. The modern standard (“subnet a subnet”).</p>
+<p><strong>Golden rule: allocate the largest subnet first.</strong></p>
+<p><strong>7-step method (slides):</strong> 1 list subnets and hosts; 2 sort largest to smallest; 3 convert each host count to the smallest sufficient mask; 4 start at the base address; 5 assign the largest (block = 2^h); 6 next free address = current + block size; 7 repeat and verify no overlaps.</p>
+<p><strong>Boundary rule:</strong> a subnet’s network address must be a multiple of its block size (/27: multiples of 32; /30: multiples of 4).</p>
+<p><strong>Common mistakes:</strong> small subnets first; ignoring block boundaries (a /27 at .10); forgetting the -2; rounding host bits down; not checking the “next free address” chain.</p></div><div class="c"><h3>FLSM versus VLSM <span class="d">compare</span></h3><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>FLSM</th>
+<th>VLSM</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Masks</td>
+<td>One mask for all subnets</td>
+<td>Different masks, sized to need</td>
+</tr>
+<tr class="even">
+<td>Subnet sizes</td>
+<td>All equal</td>
+<td>Vary</td>
+</tr>
+<tr class="odd">
+<td>Driver</td>
+<td>Largest requirement</td>
+<td>Each subnet’s own requirement</td>
+</tr>
+<tr class="even">
+<td>Address waste</td>
+<td>High</td>
+<td>Low</td>
+</tr>
+<tr class="odd">
+<td>Complexity</td>
+<td>Simple, easy mental maths</td>
+<td>More planning</td>
+</tr>
+<tr class="even">
+<td>Routing protocols</td>
+<td>Works with classful protocols (RIPv1)</td>
+<td>Needs protocols that carry the mask</td>
+</tr>
+<tr class="odd">
+<td>Use today</td>
+<td>Small uniform networks, labs, teaching</td>
+<td>Standard in modern networks</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Slide example (192.168.1.0/24, needs 50, 25, 10, 2):</strong> FLSM must use /26 for all four (62 usable each, 248 in total, 161 unused of 248 usable). VLSM uses /26, /27, /28, /30 and consumes only 116 addresses of the 256. Same requirements, very different efficiency.</p>
+<p>How to recognise: all masks identical = FLSM; mixed masks = VLSM.</p></div><div class="c"><h3>IPv4 versus IPv6, and why IPv6 <span class="d">compare</span></h3><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>IPv4</th>
+<th>IPv6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Address size</td>
+<td>32 bits</td>
+<td><strong>128 bits</strong></td>
+</tr>
+<tr class="even">
+<td>Address space</td>
+<td>2^32 = about 4.3 billion</td>
+<td>2^128 = about 3.4 x 10^38 (the handout calls it 340 duodecillion)</td>
+</tr>
+<tr class="odd">
+<td>Notation</td>
+<td>Dotted decimal (192.168.1.1)</td>
+<td>Eight groups of hex, colon separated (2001:db8::1)</td>
+</tr>
+<tr class="even">
+<td>Configuration</td>
+<td>Manual or DHCP</td>
+<td>Also automatic (SLAAC)</td>
+</tr>
+<tr class="odd">
+<td>Broadcast</td>
+<td>Yes</td>
+<td>No (multicast and anycast)</td>
+</tr>
+<tr class="even">
+<td>Security</td>
+<td>IPsec optional</td>
+<td>IPsec built in</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why IPv6:</strong> the IPv4 space was enough in the 1980s but is <strong>exhausted</strong>; NAT only delayed the problem; IPv6 gives every device a unique address, simpler headers, built-in security and better support for autoconfiguration. Only the idea and the main differences are needed, not the header details.</p></div><div class="c"><h3>Status of IPv4, exhaustion and NAT <span class="d">explain</span></h3><p><strong>Status of IPv4:</strong> the address space (about 4.3 billion) is <strong>exhausted</strong>: the central pool of free addresses ran out and registries hand out the last blocks. The early class-based allocation was wasteful and gave a weak hierarchy (many scattered blocks, so large routing tables).</p>
+<p><strong>Technologies that kept IPv4 alive:</strong> - <strong>CIDR</strong> and subnetting: right-sized blocks, no waste, route aggregation. - <strong>Private addresses + NAT</strong>. - Address reuse and trading.</p>
+<p><strong>NAT (Network Address Translation):</strong> a router/firewall at the edge translates private source addresses to one (or a few) public address(es) and keeps a table so replies return to the right inside host. Many devices share one public IP. Drawbacks: breaks end-to-end connectivity (peer to peer, VoIP, some security protocols) and adds processing.</p>
+<p><strong>IPv6 answers:</strong> huge address space (no NAT needed), hierarchical allocation, autoconfiguration, built-in IPsec, simpler header. Transition methods: <strong>dual stack</strong>, <strong>tunnelling</strong>, <strong>translation</strong>.</p></div><div class="c"><h3>MAC address versus IP address <span class="d">compare</span></h3><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>MAC address</th>
+<th>IP address</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Layer</td>
+<td>Data link (Layer 2)</td>
+<td>Network (Layer 3)</td>
+</tr>
+<tr class="even">
+<td>Type</td>
+<td>Physical / hardware address</td>
+<td>Logical address</td>
+</tr>
+<tr class="odd">
+<td>Length</td>
+<td>48 bits, 12 hex digits (00:1A:2B:3C:4D:5E)</td>
+<td>32 bits (IPv4) or 128 bits (IPv6)</td>
+</tr>
+<tr class="even">
+<td>Assigned</td>
+<td>Burned into the NIC by the manufacturer</td>
+<td>By the administrator or DHCP; changes with the network</td>
+</tr>
+<tr class="odd">
+<td>Scope</td>
+<td>Delivery on <strong>one local link</strong></td>
+<td>Delivery <strong>across networks</strong> (end to end)</td>
+</tr>
+<tr class="even">
+<td>Changes en route?</td>
+<td>Yes, rewritten at every router hop</td>
+<td>No, stays the same source to destination</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How both are used:</strong> the IP address names the final destination and lets routers choose the path. On each link the frame carries the MAC of the next device. <strong>ARP</strong> finds the MAC that matches a next-hop IP address. A switch uses MAC addresses; a router uses IP addresses.</p></div><details class="k"><summary>Mahute, Aug 2026 Q1a [10]: try it, then open</summary><div class="kq"><p>Explain these concepts: (i) IPv4 addressing, (ii) subnet mask, (iii) default gateway, (iv) private IP address, (v) throughput. [2 each]</p></div><div class="ka"><p><strong>(i) IPv4 addressing.</strong> A 32-bit logical address, written as four octets in dotted decimal (e.g. 192.168.1.10), that identifies a device on a network. It has a network part and a host part, and gives about 4.3 billion addresses. There are five classes (A to E) decided by the first octet.</p>
+<p><strong>(ii) Subnet mask.</strong> A 32-bit number (ones then zeros, e.g. 255.255.255.0 or /24) that shows which bits of an IP address are the network part and which are the host part. ANDing the address with the mask gives the network address.</p>
+<p><strong>(iii) Default gateway.</strong> The router interface address on a host’s own subnet. The host sends every packet for a destination outside its own subnet to it, and the router forwards it onwards.</p>
+<p><strong>(iv) Private IP address.</strong> An address from a reserved range (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) used inside a LAN. It is not routed on the Internet, can be reused by many organisations, and reaches the Internet through NAT.</p>
+<p><strong>(v) Throughput.</strong> The actual amount of data successfully delivered across a network per unit time (e.g. bits per second). It is lower than the link’s bandwidth because of delays, errors and congestion.</p></div></details><details class="k"><summary>Mahute, Aug 2026 Q2b [15]: try it, then open</summary><div class="kq"><p>A company has 192.168.20.0/24 and must create four equal-sized subnets. Determine (i) the subnet mask [2], (ii) the network address of each subnet [6], (iii) the valid host range of each [3], (iv) the broadcast address of each [4]. Show all calculations.</p></div><div class="ka"><p><strong>(i) New subnet mask.</strong> 4 subnets need b bits with 2^b &gt;= 4, so b = 2. The new prefix is /24 + 2 = <strong>/26</strong>. The mask is <strong>255.255.255.192</strong> (last octet 256 - 64 = 192).</p>
+<p><strong>Host bits left.</strong> 32 - 26 = 6. Block size = 2^6 = <strong>64</strong>. Usable hosts per subnet = 64 - 2 = <strong>62</strong>.</p>
+<p><strong>(ii) to (iv) Network, range and broadcast.</strong> Start at 192.168.20.0 and add 64 each time:</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Subnet</th>
+<th>Network address</th>
+<th>First usable</th>
+<th>Last usable</th>
+<th>Broadcast</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>192.168.20.0/26</td>
+<td>192.168.20.1</td>
+<td>192.168.20.62</td>
+<td>192.168.20.63</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>192.168.20.64/26</td>
+<td>192.168.20.65</td>
+<td>192.168.20.126</td>
+<td>192.168.20.127</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>192.168.20.128/26</td>
+<td>192.168.20.129</td>
+<td>192.168.20.190</td>
+<td>192.168.20.191</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>192.168.20.192/26</td>
+<td>192.168.20.193</td>
+<td>192.168.20.254</td>
+<td>192.168.20.255</td>
+</tr>
+</tbody>
+</table></div></details><details class="k"><summary>In-class test Q3 [5]: try it, then open</summary><div class="kq"><p>Given IP address 192.168.5.0/24, list 5 usable IP addresses</p></div><div class="ka"><p>192.168.5.0/24 has 8 host bits, so the network address is <strong>192.168.5.0</strong> (all host bits 0) and the broadcast address is <strong>192.168.5.255</strong> (all host bits 1). Neither can be given to a host. Usable range: <strong>192.168.5.1 to 192.168.5.254</strong> (254 hosts).</p>
+<p>Five usable addresses:</p>
+<ol type="1">
+<li>192.168.5.1</li>
+<li>192.168.5.2</li>
+<li>192.168.5.3</li>
+<li>192.168.5.4</li>
+<li>192.168.5.5</li>
+</ol>
+<p>(Any five between .1 and .254 are correct. Mask: 255.255.255.0. Typically .1 is kept for the default gateway.)</p></div></details><p class="top"><a href="#toc">back to contents</a></p></section><section id="T4"><h2>2. Protocols, OSI and TCP/IP</h2><p class="src">From: Lecture 3 Protocols slides, Mahute Aug 2026 Q1b, student mock papers 1 and 2, Taapatsa Nov 2025, Ndlovu 2023</p><div class="c"><h3>What a protocol is <span class="d">define</span></h3><p>A <strong>protocol</strong> is a set of rules that tells connected devices how to communicate and exchange information, whatever their hardware or software. Both sides must follow the same rules. Without protocols devices would not know how to talk to each other.</p>
+<p>Three key features (slide 2):</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Syntax</strong></td>
+<td>Format of the data blocks</td>
+</tr>
+<tr class="even">
+<td><strong>Semantics</strong></td>
+<td>Control information for coordination and error handling</td>
+</tr>
+<tr class="odd">
+<td><strong>Timing</strong></td>
+<td>Speed matching and sequencing</td>
+</tr>
+</tbody>
+</table>
+<p>Protocols can sit in software, hardware or both. Write the definition first, then the three elements, then one example (HTTP or TCP).</p></div><div class="c"><h3>Types of protocols <span class="d">explain</span></h3><p>The slides group protocols into three types:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>Job</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Communication</strong></td>
+<td>Rules for exchanging data between devices</td>
+<td>HTTP, TCP, UDP, BGP, ARP, IP, DHCP, IRC</td>
+</tr>
+<tr class="even">
+<td><strong>Management</strong></td>
+<td>Monitor, administer and maintain the network</td>
+<td>SNMP, FTP, POP3, Telnet, ICMP, Gopher</td>
+</tr>
+<tr class="odd">
+<td><strong>Security</strong></td>
+<td>Keep data in transit safe from unauthorised access</td>
+<td>SSL, TLS, HTTPS, Secure FTP</td>
+</tr>
+</tbody>
+</table>
+<p>Be ready to give the definition of the type plus at least three examples. Learn the examples exactly as the slides list them.</p></div><div class="c"><h3>Layered architecture: services, protocols, interfaces <span class="d">explain</span></h3><p>Layering splits a hard job into small ones. Each lower layer gives its services to the layer above and hides how they are done.</p>
+<ul>
+<li><strong>Service:</strong> set of actions a layer provides to the layer above.</li>
+<li><strong>Protocol:</strong> rules a layer uses to talk to its <strong>peer</strong> layer on the other machine.</li>
+<li><strong>Interface:</strong> the way a message passes between adjacent layers on one machine.</li>
+</ul>
+<p>No data goes straight from layer n to layer n. It goes down to layer 1, over the medium, then up. A set of layers and protocols is a <strong>network architecture</strong>.</p>
+<p><strong>Why layer (4 reasons):</strong> divide and conquer, modularity, easy to modify (changing one layer does not affect the others), easy to test each layer on its own.</p></div><div class="c"><h3>OSI model overview <span class="d">explain</span></h3><p><strong>OSI</strong> (Open System Interconnection) is a <strong>reference model</strong> from the <strong>ISO in 1984</strong>. It describes how information moves from an application on one computer, through a physical medium, to an application on another. It has <strong>seven layers</strong>, each with one job, each self-contained.</p>
+<p>Top to bottom: 7 Application, 6 Presentation, 5 Session, 4 Transport, 3 Network, 2 Data link, 1 Physical.</p>
+<p>Mnemonic (top down): <strong>All People Seem To Need Data Processing</strong>.</p>
+<ul>
+<li><strong>Upper layers</strong> (5 to 7): application issues, software only, closest to the user.</li>
+<li><strong>Lower layers</strong> (1 to 4 in the slides’ wording: data transport issues): the data link and physical layers are hardware and software; the physical layer is closest to the medium.</li>
+</ul></div><div class="c"><h3>Physical layer (layer 1) <span class="d">explain</span></h3><p>Moves <strong>individual bits</strong> from one node to the next. Lowest layer. Sets up, maintains and deactivates the physical connection. Defines mechanical, electrical and procedural interface specifications.</p>
+<p>Functions (slides): - <strong>Line configuration:</strong> how devices are physically connected (point to point, multipoint). - <strong>Data transmission mode:</strong> simplex, half duplex or full duplex. - <strong>Topology:</strong> how devices are arranged. - <strong>Signals:</strong> type of signal used to carry the bits.</p>
+<p>Unit of data: <strong>bit</strong>. Devices: cables, hubs, repeaters.</p></div><div class="c"><h3>Data link layer (layer 2) <span class="d">explain</span></h3><p>Error-free transfer of <strong>frames</strong> between devices on the same local network. Identifies each device on the LAN.</p>
+<p><strong>Two sublayers:</strong> <strong>LLC</strong> (logical link control: passes packets up to the network layer, identifies the network protocol, flow control) and <strong>MAC</strong> (media access control: link between LLC and the physical layer).</p>
+<p><strong>Functions:</strong> 1. <strong>Physical (MAC) addressing:</strong> source and destination hardware address in the frame header. 2. <strong>Framing:</strong> turns the raw bit stream into frames with a header and trailer. 3. <strong>Flow control:</strong> stops a fast sender swamping a slow receiver. 4. <strong>Error control:</strong> a <strong>CRC</strong> in the trailer; the receiver asks for retransmission of corrupted frames. 5. <strong>Access control:</strong> decides which device may use a shared link.</p>
+<p>Devices: switch, bridge.</p></div><div class="c"><h3>Network layer (layer 3) <span class="d">explain</span></h3><p>Manages <strong>logical (IP) addressing</strong> and finds the <strong>best path</strong> from source to destination across networks. Routers work here. Protocols: IP (IPv4, IPv6). Unit of data: <strong>packet</strong>.</p>
+<p><strong>Functions (slides):</strong> 1. <strong>Internetworking:</strong> logical connection between different networks. 2. <strong>Addressing:</strong> source and destination logical address in the header. 3. <strong>Routing:</strong> picks the best path out of several. 4. <strong>Packetizing:</strong> wraps data from the upper layer into packets (done by IP).</p>
+<p>Note: the slide wrongly says the data link layer does routing. Routing and forwarding belong to the <strong>network</strong> layer.</p></div><div class="c"><h3>Session layer (layer 5) <span class="d">explain</span></h3><p>Establishes, maintains and synchronises the interaction between communicating devices (the slide wrongly calls it layer 3; it is <strong>layer 5</strong>).</p>
+<p><strong>Functions:</strong> - <strong>Dialog control:</strong> acts as a dialog controller, letting two processes talk half duplex or full duplex. - <strong>Synchronisation:</strong> adds <strong>checkpoints</strong> in the data stream. After an error, transmission restarts from the last checkpoint, not from the start (synchronisation and recovery).</p>
+<p>Examples of the idea: a long file transfer resuming after a failure.</p></div><div class="c"><h3>Presentation layer (layer 6) <span class="d">explain</span></h3><p>Concerned with the <strong>syntax and semantics</strong> of the information exchanged. Acts as the network’s <strong>translator</strong> (the “syntax layer”). It is part of the operating system and converts data from one presentation format to another.</p>
+<p><strong>Three functions:</strong> 1. <strong>Translation:</strong> different computers use different encodings (e.g. ASCII, EBCDIC). Sender format is converted to a common format and back to the receiver’s format. 2. <strong>Encryption:</strong> converts data into another form to keep it private. 3. <strong>Compression:</strong> reduces the number of bits to send, important for text, audio and video.</p>
+<p>The question “which layer does compression/encryption?” is answered: <strong>presentation, layer 6</strong>.</p></div><div class="c"><h3>Application layer (layer 7) <span class="d">explain</span></h3><p>Top layer, closest to the user. It gives network services to the user’s applications. Functions in the slides:</p>
+<ul>
+<li><strong>FTAM (file transfer, access and management):</strong> access, retrieve and manage files on a remote computer.</li>
+<li><strong>Mail services:</strong> email forwarding and storage.</li>
+<li><strong>Directory services:</strong> distributed database sources giving global information about objects.</li>
+</ul>
+<p>Protocols: HTTP, FTP, SMTP, DNS, Telnet, SNMP. Only programs that talk to the network belong here (a web browser using HTTP does; a plain text editor does not).</p></div><div class="c"><h3>TCP/IP model layers <span class="d">explain</span></h3><p>TCP/IP is the model the Internet runs on. The slides first say <strong>five layers</strong> (application, transport, network, data link, physical) and then describe <strong>four</strong>: Network access, Internet, Transport, Application. Write the four-layer version and mention both.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>TCP/IP layer</th>
+<th>OSI layers</th>
+<th>Job</th>
+<th>Protocols</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Application</strong></td>
+<td>7, 6, 5</td>
+<td>High-level protocols, user interaction</td>
+<td>HTTP, FTP, SMTP, DNS, SNMP, Telnet</td>
+</tr>
+<tr class="even">
+<td><strong>Transport</strong></td>
+<td>4</td>
+<td>Reliability, flow control, end-to-end delivery</td>
+<td>TCP, UDP</td>
+</tr>
+<tr class="odd">
+<td><strong>Internet</strong></td>
+<td>3</td>
+<td>Move packets between networks whatever route</td>
+<td>IP, ARP, ICMP</td>
+</tr>
+<tr class="even">
+<td><strong>Network access</strong></td>
+<td>2, 1</td>
+<td>Send data over the local network, frames, IP to physical address mapping</td>
+<td>Ethernet, token ring, FDDI, X.25, frame relay</td>
+</tr>
+</tbody>
+</table></div><div class="c"><h3>IP protocol <span class="d">explain</span></h3><p>IP is the most important protocol in the TCP/IP suite (Internet layer). Responsibilities:</p>
+<ol type="1">
+<li><strong>IP addressing:</strong> logical host addresses used to identify devices and route between networks.</li>
+<li><strong>Host-to-host communication:</strong> decides the path the data takes.</li>
+<li><strong>Encapsulation and formatting:</strong> takes data from the transport layer and wraps it in an <strong>IP datagram</strong>.</li>
+<li><strong>Fragmentation and reassembly:</strong> if a datagram is bigger than the link’s <strong>MTU</strong> (maximum transmission unit), it is split; the receiver reassembles it. Done by the sender or a router.</li>
+<li><strong>Routing:</strong> <strong>direct delivery</strong> when source and destination are on the same network; <strong>indirect delivery</strong> through routers when they are on different networks.</li>
+</ol></div><div class="c"><h3>ARP <span class="d">explain</span></h3><p><strong>ARP (Address Resolution Protocol)</strong> finds the <strong>physical (MAC) address</strong> that belongs to a known <strong>IP address</strong>.</p>
+<ul>
+<li><strong>ARP request:</strong> the sender <strong>broadcasts</strong> “who has this IP address?” to the whole network.</li>
+<li><strong>ARP reply:</strong> every device receives the request, but only the owner of that IP address answers, sending its physical address back (unicast).</li>
+<li>The sender keeps the result in its <strong>cache</strong>, so it need not ask again.</li>
+</ul>
+<p>Why needed: the network delivers frames using physical addresses but applications use IP addresses.</p></div><div class="c"><h3>ICMP <span class="d">explain</span></h3><p><strong>ICMP (Internet Control Message Protocol)</strong> lets hosts and routers send <strong>notifications about datagram problems back to the sender</strong>. Example: a router cannot forward a datagram (link down, congestion), so it tells the source the datagram is undeliverable.</p>
+<ul>
+<li><strong>ICMP test (echo request)</strong> checks whether a destination is reachable; <strong>ICMP reply</strong> shows the device is responding. This is what <strong>ping</strong> uses.</li>
+<li>ICMP <strong>reports</strong> problems; it does <strong>not correct</strong> them. Correction is the sender’s job.</li>
+<li>ICMP messages go only to the <strong>source</strong>, not to intermediate routers, because the datagram carries only source and destination addresses.</li>
+<li>UDP finds errors, ICMP reports them to the sender.</li>
+</ul></div><div class="c"><h3>Application layer protocols <span class="d">define</span></h3><p>One line each (slides 51 to 52):</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Protocol</th>
+<th>Meaning</th>
+<th>Job</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>HTTP</strong></td>
+<td>Hypertext Transfer Protocol</td>
+<td>Access data on the World Wide Web (text, audio, video)</td>
+</tr>
+<tr class="even">
+<td><strong>SNMP</strong></td>
+<td>Simple Network Management Protocol</td>
+<td>Framework for managing devices on the Internet</td>
+</tr>
+<tr class="odd">
+<td><strong>SMTP</strong></td>
+<td>Simple Mail Transfer Protocol</td>
+<td>Sends email to another address</td>
+</tr>
+<tr class="even">
+<td><strong>DNS</strong></td>
+<td>Domain Name System</td>
+<td>Maps names to IP addresses</td>
+</tr>
+<tr class="odd">
+<td><strong>Telnet</strong></td>
+<td>Terminal Network</td>
+<td>Remote login: local terminal acts as a terminal on the remote system</td>
+</tr>
+<tr class="even">
+<td><strong>FTP</strong></td>
+<td>File Transfer Protocol</td>
+<td>Moves files between computers</td>
+</tr>
+</tbody>
+</table>
+<p>Application-layer protocols hand their data to the transport layer.</p></div><div class="c"><h3>OSI vs TCP/IP: similarities and differences <span class="d">compare</span></h3><p><strong>Similarities (slide 54):</strong> both are layered (same kind of architecture); both define standards; both simplify troubleshooting by splitting a complex job; both reuse existing standards (e.g. IEEE Ethernet); both have similar transport and network layers.</p>
+<p><strong>Differences (table):</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>OSI</th>
+<th>TCP/IP</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Layers</td>
+<td>7</td>
+<td>4 (or 5)</td>
+</tr>
+<tr class="even">
+<td>Origin</td>
+<td>ISO reference model, theoretical</td>
+<td>Built from working Internet protocols (DARPA)</td>
+</tr>
+<tr class="odd">
+<td>Order</td>
+<td>Model first, protocols later</td>
+<td>Protocols first, model later</td>
+</tr>
+<tr class="even">
+<td>Top layers</td>
+<td>Application, presentation, session separate</td>
+<td>One application layer</td>
+</tr>
+<tr class="odd">
+<td>Bottom layers</td>
+<td>Data link and physical separate</td>
+<td>One network access layer</td>
+</tr>
+<tr class="even">
+<td>Use</td>
+<td>Teaching, reference, troubleshooting vocabulary</td>
+<td>What the Internet actually runs on</td>
+</tr>
+</tbody>
+</table>
+<p>Always draw the two side by side with the mapping.</p></div><div class="c"><h3>Protocols and devices at each layer <span class="d">explain</span></h3><p>A table you can reproduce from memory:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Layer</th>
+<th>Unit</th>
+<th>Protocols</th>
+<th>Devices</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>7 Application</td>
+<td>data</td>
+<td>HTTP, FTP, SMTP, DNS</td>
+<td>gateway, proxy, application firewall</td>
+</tr>
+<tr class="even">
+<td>6 Presentation</td>
+<td>data</td>
+<td>SSL/TLS, JPEG, MPEG</td>
+<td>gateway</td>
+</tr>
+<tr class="odd">
+<td>5 Session</td>
+<td>data</td>
+<td>NetBIOS, RPC</td>
+<td>gateway</td>
+</tr>
+<tr class="even">
+<td>4 Transport</td>
+<td>segment (TCP) / datagram (UDP)</td>
+<td>TCP, UDP</td>
+<td>firewall (port filtering)</td>
+</tr>
+<tr class="odd">
+<td>3 Network</td>
+<td>packet</td>
+<td>IP, ICMP, ARP*, OSPF</td>
+<td><strong>router</strong></td>
+</tr>
+<tr class="even">
+<td>2 Data link</td>
+<td>frame</td>
+<td>Ethernet, Wi-Fi, PPP</td>
+<td><strong>switch, bridge</strong>, access point</td>
+</tr>
+<tr class="odd">
+<td>1 Physical</td>
+<td>bit</td>
+<td>signals, cabling standards</td>
+<td><strong>hub, repeater</strong>, cables, NIC</td>
+</tr>
+</tbody>
+</table>
+<p>*ARP is shown at the network layer in the slides; many books put it between layers 2 and 3. The mocks ask for “two common protocols and devices per layer”, so learn two per layer.</p></div><div class="c"><h3>Encapsulation and data units <span class="t">surface level</span> <span class="d">explain</span></h3><p>Going <strong>down</strong> the layers each layer adds its <strong>header</strong> (the data link layer also adds a <strong>trailer</strong> with the CRC). Going <strong>up</strong> the receiver strips them off in reverse.</p>
+<p>Names of the data unit: application data, then <strong>segment</strong> (TCP) or <strong>datagram</strong> (UDP) at transport, <strong>packet</strong> (IP datagram) at network, <strong>frame</strong> at data link, <strong>bits</strong> at physical.</p>
+<p>Simple arithmetic if asked: frame size = data + transport header + IP header + frame header + trailer. Example: 200 + 20 + 20 + 14 + 4 = 258 bytes.</p>
+<p>The point to make: no layer talks straight to its peer. Each hands data to the layer below until the physical medium.</p></div><div class="c"><h3>Standards and the standards-making process <span class="d">explain</span></h3><p><strong>Standards</strong> are agreed specifications so equipment from different makers works together (interoperability). Categories:</p>
+<ul>
+<li><strong>De jure</strong> (by regulation): approved by an official body, e.g. IEEE 802.3, ISO OSI.</li>
+<li><strong>De facto</strong> (by fact): adopted by wide use without formal approval. <strong>Proprietary</strong> (owned by one company) or <strong>non-proprietary/open</strong> (e.g. TCP/IP).</li>
+</ul>
+<p><strong>Bodies:</strong> ISO, ITU-T, IEEE, ANSI, EIA/TIA, IETF.</p>
+<p><strong>Process (brief, with one example such as the IEEE or IETF):</strong> need identified, working group formed, drafts written, circulated for comment and vote, approved, published, later reviewed and revised.</p></div><details class="k"><summary>Mahute, Aug 2026 Q1b [15]: try it, then open</summary><div class="kq"><p>The OSI model and the TCP/IP suite are two frameworks describing how data travels between source and destination. Draw clearly labelled diagrams of the OSI model vs the TCP/IP suite, number each OSI layer, name the protocols used, and compare and contrast the two models.</p></div><div class="ka"><p><strong>Diagram:</strong></p>
+<pre class="text"><code> OSI model (ISO, 1984)            TCP/IP suite            Protocols / examples
++---------------------+
+| 7 Application       |--+
++---------------------+  |     +------------------+
+| 6 Presentation      |  +----&gt;| Application      |  HTTP, HTTPS, FTP, SMTP, POP3,
++---------------------+  |     |                  |  DNS, DHCP, SNMP, Telnet, SSH
+| 5 Session           |--+     +------------------+  (6: SSL/TLS, JPEG, MPEG, ASCII)
++---------------------+        +------------------+
+| 4 Transport         |-------&gt;| Transport        |  TCP, UDP
++---------------------+        +------------------+
+| 3 Network           |-------&gt;| Internet         |  IP (v4/v6), ARP, ICMP
++---------------------+        +------------------+
+| 2 Data link         |--+     | Network access   |  Ethernet, Wi-Fi, PPP, token ring,
++---------------------+  +----&gt;| (link)           |  frame relay, X.25
+| 1 Physical          |--+     +------------------+  cables, signals, bits
++---------------------+</code></pre>
+<p>The TCP/IP application layer replaces OSI layers 5 to 7 and the network access layer replaces OSI layers 1 and 2. Some slides draw TCP/IP with five layers (physical and data link kept separate).</p>
+<p><strong>Layer functions (one line each):</strong> 7 services to the user’s applications (file, mail, directory); 6 translation, encryption, compression; 5 dialog control and synchronisation; 4 end-to-end delivery, ports, segmentation, flow and error control; 3 logical addressing and routing; 2 framing, MAC addressing, error and flow control; 1 transmits raw bits.</p>
+<p><strong>Compare and contrast:</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>OSI</th>
+<th>TCP/IP</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Layers</td>
+<td>7</td>
+<td>4 (or 5)</td>
+</tr>
+<tr class="even">
+<td>Origin</td>
+<td>ISO reference model (1984), theoretical</td>
+<td>Built from working Internet protocols</td>
+</tr>
+<tr class="odd">
+<td>Development</td>
+<td>Model first, protocols after</td>
+<td>Protocols first, model after</td>
+</tr>
+<tr class="even">
+<td>Session, presentation</td>
+<td>Separate layers</td>
+<td>Inside the application layer</td>
+</tr>
+<tr class="odd">
+<td>Data link, physical</td>
+<td>Separate layers</td>
+<td>One network access layer</td>
+</tr>
+<tr class="even">
+<td>Use</td>
+<td>Teaching, reference, troubleshooting</td>
+<td>What the Internet runs on</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Similarities:</strong> both layered, both define standards, both simplify troubleshooting, both have similar transport and network layers, both reuse existing standards.</p></div></details><p class="top"><a href="#toc">back to contents</a></p></section><h2 class="tierh">Surface level</h2><section id="T5"><h2>3. Transport layer: TCP, UDP, ports</h2><p class="src">From: Lecture 3 slides (transport layer, TCP, UDP), well known port numbers handout, student mock papers 2 and 3</p><div class="c"><h3>Transport layer functions <span class="t">core</span> <span class="d">explain</span></h3><p>Layer 4, the <strong>end-to-end</strong> layer. It makes sure messages arrive <strong>complete, in order and without duplication</strong>. It splits messages into <strong>segments</strong>.</p>
+<p><strong>Five functions (slides):</strong> 1. <strong>Service-point (port) addressing:</strong> the network layer gets data to the right computer; the transport layer gets it to the right <strong>process</strong> using a port address. 2. <strong>Segmentation and reassembly:</strong> the message is cut into segments with <strong>sequence numbers</strong>; the receiver reassembles by sequence number. 3. <strong>Connection control:</strong> connection-oriented (connect first, one route) or connectionless (each segment independent). 4. <strong>Flow control:</strong> end to end, not just across one link. 5. <strong>Error control:</strong> end to end, so the message reaches the destination without error.</p></div><div class="c"><h3>TCP <span class="t">core</span> <span class="d">explain</span></h3><p><strong>TCP (Transmission Control Protocol)</strong> gives full transport services.</p>
+<ul>
+<li><strong>Connection-oriented:</strong> sets up a <strong>virtual circuit</strong> that stays active for the whole transmission, then discards it.</li>
+<li><strong>Reliable:</strong> detects errors and <strong>retransmits</strong> damaged segments; all segments must be <strong>acknowledged</strong> before the transmission is complete.</li>
+<li><strong>Segments and sequence numbers:</strong> the sender divides the message into segments, each with a sequence number. The receiver <strong>reorders</strong> them, even if they arrived by different routes in a different order.</li>
+</ul>
+<p>Used by HTTP, FTP, SMTP, Telnet, POP3 where nothing may be lost.</p></div><div class="c"><h3>UDP <span class="t">core</span> <span class="d">explain</span></h3><p><strong>UDP (User Datagram Protocol)</strong> is <strong>connectionless</strong> and <strong>unreliable</strong>: no acknowledgements, the sender does not wait, nothing is retransmitted.</p>
+<p>It does end-to-end delivery and has only four fields: <strong>source port, destination port, total length, checksum</strong> (16 bits, error detection). It can detect that a datagram is damaged but cannot say which one was lost, because it has no ID or sequence number. ICMP reports the damage to the sender.</p>
+<p>Why use it: small header, fast, no set-up. Good for DNS queries, voice and video streaming, online games.</p></div><div class="c"><h3>TCP vs UDP <span class="t">core</span> <span class="d">compare</span></h3><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>TCP</th>
+<th>UDP</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Connection</td>
+<td>Connection-oriented (handshake first)</td>
+<td>Connectionless</td>
+</tr>
+<tr class="even">
+<td>Reliability</td>
+<td>Reliable: acknowledgements, retransmission</td>
+<td>Unreliable</td>
+</tr>
+<tr class="odd">
+<td>Order</td>
+<td>Reorders by sequence number</td>
+<td>No ordering</td>
+</tr>
+<tr class="even">
+<td>Error checking</td>
+<td>Detects and recovers</td>
+<td>Checksum only, detects but does not recover</td>
+</tr>
+<tr class="odd">
+<td>Flow control</td>
+<td>Yes (window)</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td>Speed and overhead</td>
+<td>Slower, more overhead</td>
+<td>Faster, light</td>
+</tr>
+<tr class="odd">
+<td>Suited to</td>
+<td>Web, email, file transfer</td>
+<td>Voice, video, DNS, gaming</td>
+</tr>
+</tbody>
+</table>
+<p>When the mock asks for a comparison, use a table and add one application for each, with the reason.</p></div><div class="c"><h3>Ports and sockets <span class="d">define</span></h3><p>A <strong>port</strong> is a number that identifies a <strong>process or service</strong> on a host, so the transport layer can pass data to the right program. Well-known ports:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Port</th>
+<th>Service</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>20, 21</td>
+<td>FTP data, FTP control</td>
+</tr>
+<tr class="even">
+<td>22</td>
+<td>SSH</td>
+</tr>
+<tr class="odd">
+<td>23</td>
+<td>Telnet</td>
+</tr>
+<tr class="even">
+<td>25</td>
+<td>SMTP</td>
+</tr>
+<tr class="odd">
+<td>53</td>
+<td>DNS</td>
+</tr>
+<tr class="even">
+<td>80</td>
+<td>HTTP</td>
+</tr>
+<tr class="odd">
+<td>110</td>
+<td>POP3</td>
+</tr>
+<tr class="even">
+<td>143</td>
+<td>IMAP</td>
+</tr>
+<tr class="odd">
+<td>161</td>
+<td>SNMP</td>
+</tr>
+<tr class="even">
+<td>443</td>
+<td>HTTPS</td>
+</tr>
+</tbody>
+</table>
+<p>A <strong>socket</strong> is the combination of an <strong>IP address and a port number</strong>, e.g. 192.168.1.10:80. A connection is identified by the two sockets at its ends.</p></div><div class="c"><h3>TCP three-way handshake <span class="d">explain</span></h3><p>TCP sets up a connection in three steps before any data flows:</p>
+<pre class="text"><code> Client                      Server
+   | ---- 1. SYN -----------&gt;  |   client asks to connect
+   | &lt;--- 2. SYN + ACK ------  |   server agrees and asks too
+   | ---- 3. ACK -----------&gt;  |   client confirms
+   |      connection open      |</code></pre>
+<p>The handshake makes both sides agree their starting <strong>sequence numbers</strong> and confirms both are ready. After the data is sent, the connection is closed. UDP has no handshake.</p></div><div class="c"><h3>Sliding window (flow control idea) <span class="d">explain</span></h3><p><strong>Flow control</strong> stops a fast sender overwhelming a slow receiver. In TCP the receiver advertises a <strong>window size</strong>: how much data the sender may send before it must wait for an acknowledgement.</p>
+<ul>
+<li>The sender may have several segments <strong>in flight</strong> at once, up to the window size.</li>
+<li>Each ACK <strong>slides the window forward</strong>, allowing new segments to be sent.</li>
+<li>If the receiver is busy, it advertises a smaller window; the sender slows down.</li>
+</ul>
+<p>This is better than stop-and-wait, where one segment is sent and the sender waits idle for every ACK. Keep it to this idea, no formulas.</p></div><p class="top"><a href="#toc">back to contents</a></p></section><section id="T13"><h2>4. Switching and routing</h2><p class="src">From: Mahute Aug 2026 (Q4b, Q5c), in-class test Q4, student mock papers 1-3, older papers (Taapatsa 2025); not in the lecture slides</p><div class="c"><h3>Circuit, message and packet switching <span class="d">explain</span></h3><p><strong>Circuit switching:</strong> a dedicated path is reserved end to end for the whole call (setup, transfer, teardown). Guaranteed bandwidth, constant delay, but wasted when idle and calls can be blocked. Example: telephone network.</p>
+<p><strong>Message switching:</strong> the whole message is stored and forwarded node by node; no dedicated path. Efficient, but long variable delays and big storage. Example: telegram, e-mail idea.</p>
+<p><strong>Packet switching:</strong> data cut into small packets that share the links and are stored and forwarded individually. Efficient, can reroute, but delay varies and packets may arrive out of order. Example: the Internet.</p>
+<p>Write each as: how it works, one strength, one weakness, example.</p></div><div class="c"><h3>Datagram and virtual circuit <span class="d">compare</span></h3><p>Two kinds of packet switching.</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>Datagram</th>
+<th>Virtual circuit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Set-up</td>
+<td>None</td>
+<td>Path set up first</td>
+</tr>
+<tr class="even">
+<td>Routing</td>
+<td>Each packet on its own</td>
+<td>All packets same path</td>
+</tr>
+<tr class="odd">
+<td>Header</td>
+<td>Full address</td>
+<td>Short circuit number</td>
+</tr>
+<tr class="even">
+<td>Order</td>
+<td>May be out of order</td>
+<td>In order</td>
+</tr>
+<tr class="odd">
+<td>Example</td>
+<td>IP</td>
+<td>X.25, Frame Relay, ATM</td>
+</tr>
+</tbody>
+</table>
+<p>A datagram network recovers from a failed node by rerouting; a virtual circuit is lost and must be set up again.</p></div><div class="c"><h3>Router and routing between subnets <span class="d">draw</span></h3><p>A router joins different IP networks. Each department is its own subnet and the router has one interface in each; that interface address is the <strong>default gateway</strong> of the department.</p>
+<p>Steps to write: (1) the host compares the destination with its own network (mask). Same subnet: deliver directly. Different subnet: send to the gateway’s MAC. (2) The router reads the destination IP, looks it up in the <strong>routing table</strong>, chooses the outgoing interface, <strong>decrements TTL</strong>, re-frames with new MAC addresses. (3) Packet delivered.</p>
+<p>Benefits: smaller broadcast domains, fault isolation, best-path selection, ACL security, QoS. Always draw the labelled diagram (router, switches, subnets, gateway addresses).</p></div><div class="c"><h3>Routing basics: tables, static and dynamic <span class="d">define</span></h3><p><strong>Routing</strong> is choosing the best path for a packet. A <strong>routing table</strong> holds destination network, next hop or interface, and metric. The network is treated as a graph: routers are nodes, links are edges, costs are weights, and the best route is the <strong>least-cost path</strong>.</p>
+<p><strong>Static</strong> routes are typed in by hand: simple, no overhead, but do not react to failures. <strong>Dynamic (adaptive)</strong> routes are learned by routing protocols (RIP, OSPF, BGP) and adapt to failures, at the price of overhead. A <strong>default route</strong> (0.0.0.0/0) sends everything unknown to the ISP. <strong>TTL</strong> stops packets looping forever.</p></div><div class="c"><h3>Flooding and adaptive routing <span class="d">explain</span></h3><p><strong>Flooding:</strong> send every incoming packet out of every link except the one it came in on. No routing table needed, extremely robust, always includes the shortest path. Drawback: huge numbers of duplicates, controlled with a hop count (TTL) and sequence numbers. Used to spread OSPF advertisements.</p>
+<p><strong>Adaptive (dynamic) routing:</strong> routes are recalculated when conditions change (failure, congestion). Routers exchange information through routing protocols. Good: copes with change. Bad: overhead, complexity, possible oscillation. Opposite: <strong>static (non-adaptive)</strong> routing.</p></div><div class="c"><h3>Routing metrics <span class="d">explain</span></h3><p>A <strong>metric</strong> is the value used to compare routes; the lowest total wins. Know at least two with a line each:</p>
+<ul>
+<li><strong>Hop count</strong> (RIP): number of routers crossed; simple, ignores link speed.</li>
+<li><strong>Bandwidth</strong> (OSPF cost is based on it): faster links preferred.</li>
+<li><strong>Delay/latency:</strong> total time along the path.</li>
+<li><strong>Load:</strong> how busy links are.</li>
+<li><strong>Reliability:</strong> error or failure rate.</li>
+<li><strong>Administrator cost:</strong> a value set by hand (for example the money cost of a link).</li>
+</ul></div><div class="c"><h3>Distance vector, link state and path vector <span class="d">explain</span></h3><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Distance vector</th>
+<th>Link state</th>
+<th>Path vector</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Shares</td>
+<td>Whole table, with <strong>neighbours only</strong></td>
+<td>Link states, flooded to <strong>all routers</strong></td>
+<td>Routes with the <strong>AS path</strong></td>
+</tr>
+<tr class="even">
+<td>Router knows</td>
+<td>Distances and directions</td>
+<td>Whole map</td>
+<td>Paths of AS numbers</td>
+</tr>
+<tr class="odd">
+<td>Algorithm</td>
+<td>Bellman-Ford</td>
+<td>Dijkstra</td>
+<td>Policy plus shortest AS path</td>
+</tr>
+<tr class="even">
+<td>Weakness</td>
+<td>Slow, count-to-infinity</td>
+<td>Memory and CPU</td>
+<td>Complex configuration</td>
+</tr>
+<tr class="odd">
+<td>Example</td>
+<td>RIP</td>
+<td>OSPF</td>
+<td>BGP</td>
+</tr>
+</tbody>
+</table>
+<p>Path vector rejects any route containing its own AS number (loop prevention).</p></div><div class="c"><h3>Dijkstra versus Bellman-Ford <span class="d">compare</span></h3><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Dijkstra</th>
+<th>Bellman-Ford</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Needs</td>
+<td>Whole topology</td>
+<td>Neighbours’ distances only</td>
+</tr>
+<tr class="even">
+<td>Method</td>
+<td>Greedy: fix the closest node, update neighbours</td>
+<td>Relax all edges repeatedly</td>
+</tr>
+<tr class="odd">
+<td>Negative costs</td>
+<td>No</td>
+<td>Yes (detects negative cycles)</td>
+</tr>
+<tr class="even">
+<td>Speed</td>
+<td>Faster</td>
+<td>Slower</td>
+</tr>
+<tr class="odd">
+<td>Used in</td>
+<td>Link state (OSPF)</td>
+<td>Distance vector (RIP)</td>
+</tr>
+</tbody>
+</table>
+<p>The situation where only Bellman-Ford works: <strong>negative link costs</strong>.</p></div><div class="c"><h3>Count-to-infinity and its fixes <span class="d">explain</span></h3><p>In distance vector routing, after a failure routers keep passing each other old routes and the cost creeps upwards (A - B - C, B-C fails: B thinks it can reach C through A, then A through B, costs 3, 4, 5…). This is slow convergence.</p>
+<p>Fixes (give two): <strong>maximum hop count</strong> (RIP: 16 means infinity), <strong>split horizon</strong> (never advertise a route back to where it came from), <strong>poison reverse</strong> (advertise it back with infinity), <strong>hold-down timers</strong>, <strong>triggered updates</strong>. Draw the small table showing the cost rising.</p></div><div class="c"><h3>RIP versus OSPF <span class="d">compare</span></h3><table>
+<thead>
+<tr class="header">
+<th></th>
+<th>RIP</th>
+<th>OSPF</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Type</td>
+<td>Distance vector</td>
+<td>Link state</td>
+</tr>
+<tr class="even">
+<td>Algorithm</td>
+<td>Bellman-Ford</td>
+<td>Dijkstra</td>
+</tr>
+<tr class="odd">
+<td>Metric</td>
+<td>Hop count (max 15)</td>
+<td>Cost (bandwidth)</td>
+</tr>
+<tr class="even">
+<td>Updates</td>
+<td>Whole table every 30 s</td>
+<td>Changes only (LSAs)</td>
+</tr>
+<tr class="odd">
+<td>Convergence</td>
+<td>Slow</td>
+<td>Fast</td>
+</tr>
+<tr class="even">
+<td>Large networks</td>
+<td>No</td>
+<td>Yes (areas)</td>
+</tr>
+</tbody>
+</table>
+<p>Both are interior protocols (inside one organisation).</p></div><div class="c"><h3>OSPF and BGP <span class="d">explain</span></h3><p><strong>OSPF:</strong> interior gateway protocol (inside one autonomous system), <strong>link state</strong>. Hello packets find neighbours, LSAs are flooded to all routers in the area, every router builds the same map and runs <strong>Dijkstra</strong>. Metric = cost from bandwidth. Uses <strong>areas</strong> (backbone area 0) to scale. Fast convergence.</p>
+<p><strong>BGP:</strong> exterior gateway protocol (between autonomous systems, for example ISPs), <strong>path vector</strong>. Routes carry the list of AS numbers; own AS in the path means reject (no loops). Chooses by <strong>policy</strong>, not just speed. Peers talk over TCP port 179; eBGP between ASes, iBGP inside one. It holds the Internet together.</p>
+<p>One-line contrast: OSPF inside a network, BGP between networks.</p></div><div class="c"><h3>Dijkstra step by step (calculation) <span class="d">calculate</span></h3><p>Used in every routing paper. Keep the table layout: Step, N’, and a D(v),p(v) column for each other node.</p>
+<ol type="1">
+<li>N’ = {source}; set neighbours’ costs, others infinity.</li>
+<li>Add the node with the smallest D(v) not in N’ (tie: alphabetical).</li>
+<li>For its neighbours not in N’, if D(node) + link cost is smaller, update D and p.</li>
+<li>Repeat until every node is in N’.</li>
+<li>Read paths from the predecessors; next hop is the second node on the path.</li>
+</ol>
+<p>Finish with the routing table (destination, cost, path, next hop). Re-add the path costs to check.</p></div><div class="c"><h3>Distance vector table update (Bellman-Ford rule) <span class="t">surface level</span> <span class="d">calculate</span></h3><p>Rule: <strong>cost to x = min over neighbours n of [ cost(me,n) + n’s cost to x ]</strong>. The neighbour that gives the minimum is the next hop. Work through each destination in a table with one column per neighbour. A direct link is not always the cheapest: going via a neighbour can be shorter.</p></div><details class="k"><summary>Mahute, Aug 2026 Q4b [15]: try it, then open</summary><div class="kq"><p>A university has three departments connected through different subnets. Explain how a router enables communication between these departments while maintaining efficient network performance. Support your answer with a labelled diagram. <strong>[15]</strong></p></div><div class="ka"><p><strong>Diagram</strong></p>
+<pre class="text"><code>                    Internet
+                       |
+                 +-----+------+   Routing table
+                 |   ROUTER   |   10.1.10.0/24 -&gt; G0/0
+                 |  (gateway) |   10.1.20.0/24 -&gt; G0/1
+                 +--+---+---+-+   10.1.30.0/24 -&gt; G0/2
+            G0/0    |   |   |    G0/2   0.0.0.0/0 -&gt; ISP
+          10.1.10.1 |   |   | 10.1.30.1
+              +-----+   |   +-----+
+        +-----+----+ +--+-------+ +-----+----+
+        | Switch 1 | | Switch 2 | | Switch 3 |
+        +-----+----+ +----+-----+ +-----+----+
+        Computer Science  Engineering   Finance
+        10.1.10.0/24     10.1.20.0/24  10.1.30.0/24
+        (gateway .1)     (gateway .1)  (gateway .1)</code></pre>
+<p><strong>How the router connects the departments</strong></p>
+<ol type="1">
+<li><strong>One subnet per department.</strong> Each department is its own IP network and broadcast domain. The router has one interface in each subnet, and that interface address is the <strong>default gateway</strong> of the hosts in that department.</li>
+<li><strong>The host decides.</strong> A host compares the destination address with its own network using its subnet mask. If the destination is in the same subnet, it delivers the frame directly through the switch. If not, it sends the frame to the <strong>gateway’s MAC address</strong>.</li>
+<li><strong>The router forwards.</strong> It reads the destination IP address, looks it up in its <strong>routing table</strong> (directly connected networks, static routes, or routes learned from a routing protocol such as OSPF), chooses the <strong>outgoing interface</strong>, <strong>decrements the TTL</strong>, and builds a new frame with new source and destination MAC addresses.</li>
+<li><strong>Delivery.</strong> The packet leaves on the interface of the destination department and reaches the host. The IP addresses stay the same end to end. Only the MAC addresses change at each hop.</li>
+</ol>
+<p><strong>How it keeps performance efficient</strong></p>
+<ul>
+<li><strong>Smaller broadcast domains:</strong> ARP and DHCP broadcasts stay inside one department and do not flood the whole campus, so more bandwidth is left for real data.</li>
+<li><strong>Fault isolation:</strong> a broadcast storm or faulty NIC in one department does not affect the others.</li>
+<li><strong>Best-path selection:</strong> the routing protocol picks the least-cost path and can reroute if a link fails.</li>
+<li><strong>Traffic control and security:</strong> access control lists can block students from the Finance subnet, and QoS can give priority to voice or video.</li>
+</ul></div></details><details class="k"><summary>Mahute, Aug 2026 Q5c [12]: try it, then open</summary><div class="kq"><p>Explain how these approaches to routing work. (i) Path vector routing (ii) Distance vector routing (iii) Link state routing <strong>[4 each]</strong></p></div><div class="ka"><p><strong>(i) Path vector routing</strong> - Used for routing <strong>between autonomous systems</strong> (inter-domain), for example between ISPs. - Each router advertises to its neighbours the destinations it can reach <strong>together with the list of AS numbers (the path)</strong> to get there. - A router that sees its own AS number in a received path <strong>discards the route</strong>, which stops loops. - Routes are chosen by <strong>policy</strong> (business agreements, preferred providers) as well as path length. <em>Example:</em> BGP.</p>
+<p><strong>(ii) Distance vector routing</strong> - Each router knows its <strong>directly connected neighbours</strong> and the cost of reaching each destination, held as (destination, cost, next hop). - At regular intervals it sends <strong>its whole table to its neighbours only</strong>. - A router that receives a table adds the cost of the link to that neighbour and keeps the lowest cost (<strong>Bellman-Ford</strong>). - It has no view of the whole network. Slow convergence and count-to-infinity are the weaknesses. <em>Example:</em> RIP (hop count, maximum 15).</p>
+<p><strong>(iii) Link state routing</strong> - Each router discovers its neighbours (hello packets) and measures the cost of its links. - It <strong>floods a link-state advertisement to all routers</strong> in the area. - Every router builds the <strong>same link-state database (a map of the whole network)</strong> and runs <strong>Dijkstra’s algorithm</strong> to get the shortest path to every destination. - Updates are sent only on change, so convergence is fast, but memory and processing needs are higher. <em>Example:</em> OSPF.</p></div></details><details class="k"><summary>In-class test Q4 [5]: try it, then open</summary><div class="kq"><p>Explain the following protocols: BGP, OSPF <strong>[5]</strong></p></div><div class="ka"><p><strong>OSPF (Open Shortest Path First)</strong> - An <strong>interior gateway protocol (IGP)</strong>: it routes <strong>inside one autonomous system</strong>, such as a campus or company network. - It is a <strong>link-state</strong> protocol. Routers find neighbours with hello packets, <strong>flood link-state advertisements (LSAs)</strong> to every router in the area, and each router builds the same map (link-state database). - Each router runs <strong>Dijkstra’s algorithm</strong> on that map to get the shortest-path tree and fill its routing table. The metric is <strong>cost</strong>, based on link bandwidth. - Large networks are split into <strong>areas</strong> (backbone area 0) to keep the database small. It converges fast and updates only when something changes.</p>
+<p><strong>BGP (Border Gateway Protocol)</strong> - The <strong>exterior gateway protocol (EGP)</strong> that routes <strong>between autonomous systems (AS)</strong>, for example between ISPs. It is what holds the Internet together. - It is a <strong>path vector</strong> protocol: each route is advertised with the <strong>list of AS numbers</strong> it passes through. A router rejects a route that contains its own AS number (loop prevention). - Routes are chosen by <strong>policy</strong> (business agreements, preferred providers) as well as the shortest AS path, not by speed alone. - Neighbours (peers) are set up by hand and talk over TCP (port 179). It is <strong>eBGP</strong> between different ASes and <strong>iBGP</strong> inside one.</p>
+<p><strong>In short:</strong> OSPF finds the best path <em>inside</em> a network; BGP decides how traffic travels <em>between</em> networks.</p></div></details><p class="top"><a href="#toc">back to contents</a></p></section><section id="T11"><h2>5. Network services and server roles</h2><p class="src">From: DHCP lecture deck, DHCP DORA handout, Network operating systems deck, well-known ports table, Mahute Aug 2026 Q2a, in-class test Q1, student mocks 1-2, Ndlovu May 2023</p><div class="c"><h3>Network operating system (NOS): definition and features <span class="d">explain</span></h3><p><strong>Definition:</strong> software that runs on a server and lets it manage data, users, groups, security, applications and other networking functions.</p>
+<p><strong>Features:</strong> client/server architecture (server shares resources with many clients); supports many user accounts and concurrent access; multitasking and multiprocessing; multithreading; needs more memory, disk and a powerful CPU; extends the client PC so remote resources look local; centralised security.</p>
+<p><strong>Examples:</strong> Windows Server, UNIX/Linux, Mac OS X, Novell NetWare. Router/firewall NOSs work at layer 3: Cisco IOS, MikroTik RouterOS.</p>
+<p><strong>Contrast:</strong> an ordinary OS serves one active user at a time; a NOS serves many at once.</p></div><div class="c"><h3>Server roles: file, print, web, domain controller <span class="d">explain</span></h3><p>A server role is the job a server does for clients. For each role give: what it does, how it is used (protocol), an example.</p>
+<ul>
+<li><strong>File server:</strong> central storage and sharing of files, permissions, backup (SMB/CIFS, NFS).</li>
+<li><strong>Print server:</strong> queues and manages jobs for shared printers, controls who prints.</li>
+<li><strong>Web server:</strong> stores websites and answers HTTP/HTTPS requests (port 80/443).</li>
+<li><strong>Domain controller (Active Directory):</strong> central login and security. Holds user accounts, passwords and policies, authenticates users and decides what they may access.</li>
+</ul>
+<p>One line each is enough for 1-2 marks, a short paragraph with an example for 5 marks.</p></div><div class="c"><h3>DNS server role and DNS hierarchy <span class="d">explain</span></h3><p><strong>DNS</strong> (Domain Name System) translates domain names into IP addresses (and back). It is a distributed, hierarchical database, so there is no single point of failure.</p>
+<p><strong>Hierarchy:</strong> root servers (.) then top-level domain servers (.com, .zw) then authoritative servers for the domain (nust.ac.zw). A local (recursive) resolver, run by the ISP or organisation, answers clients and caches results.</p>
+<p><strong>Records:</strong> A (IPv4), AAAA (IPv6), CNAME (alias), MX (mail server), NS (name server), PTR (reverse lookup).</p>
+<p><strong>Port 53</strong>, mainly UDP (TCP for zone transfers and large replies). Tools: nslookup.</p></div><div class="c"><h3>DNS resolution step by step (recursive and iterative) <span class="d">explain</span></h3><p>Use an example name, for example www.nust.ac.zw.</p>
+<ol type="1">
+<li>Host checks its own cache and hosts file.</li>
+<li>Host sends a <strong>recursive</strong> query to the local resolver (“give me the final answer”).</li>
+<li>Resolver asks a root server (<strong>iterative</strong>): it answers with the .zw servers.</li>
+<li>Resolver asks the .zw server: it refers to ac.zw / nust.ac.zw servers.</li>
+<li>Resolver asks the authoritative server, which returns the A record.</li>
+<li>Resolver caches it for its TTL and returns the IP to the host.</li>
+</ol>
+<p><strong>Recursive</strong> = the server does all the work for you. <strong>Iterative</strong> = the server replies with the best next server to ask.</p></div><div class="c"><h3>Exchange and mail servers (SMTP, POP3, IMAP) <span class="d">explain</span></h3><p><strong>Microsoft Exchange Server</strong> is a mail and collaboration server. It stores mailboxes and handles sending, receiving and routing of e-mail for an organisation. It also provides shared calendars, contacts, tasks, meeting scheduling, and works with Active Directory (accounts) and Outlook (client).</p>
+<p><strong>Protocols:</strong> SMTP (port 25) sends and relays mail between servers. POP3 (110) downloads mail to one device, usually deleting it from the server. IMAP (143) keeps mail on the server and synchronises many devices. MX records in DNS tell senders which mail server to use.</p>
+<p>Flow: sender’s client, SMTP to sender’s server, SMTP to recipient’s server, POP3/IMAP to recipient’s client.</p></div><div class="c"><h3>DHCP: purpose, benefits and architecture <span class="d">explain</span></h3><p><strong>DHCP</strong> (Dynamic Host Configuration Protocol) automatically gives devices an IP address and other settings: subnet mask, default gateway, DNS servers, lease time.</p>
+<p><strong>Why:</strong> manual addressing is slow, error-prone (duplicates, wrong masks) and does not suit mobile devices. <strong>Benefits:</strong> central management, fewer errors, efficient reuse of addresses, plug and play, less admin work.</p>
+<p><strong>Components:</strong> client, server (or router/firewall), relay agent, scope, lease database.</p>
+<p><strong>Transport:</strong> UDP, server port <strong>67</strong>, client port <strong>68</strong>. UDP because the client has no IP address to build a connection. <strong>Broadcast</strong> because the client does not know where the server is.</p></div><div class="c"><h3>DHCP DORA process <span class="d">explain</span></h3><p>Discover, Offer, Request, Acknowledge.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Msg</th>
+<th>Source IP</th>
+<th>Destination IP</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Discover</td>
+<td>0.0.0.0</td>
+<td>255.255.255.255</td>
+<td>client looks for servers</td>
+</tr>
+<tr class="even">
+<td>Offer</td>
+<td>server IP</td>
+<td>255.255.255.255 (broadcast)</td>
+<td>server proposes address</td>
+</tr>
+<tr class="odd">
+<td>Request</td>
+<td>0.0.0.0</td>
+<td>255.255.255.255</td>
+<td>client accepts one offer, others withdraw</td>
+</tr>
+<tr class="even">
+<td>Acknowledge</td>
+<td>server IP</td>
+<td>255.255.255.255</td>
+<td>lease confirmed, client may use address</td>
+</tr>
+</tbody>
+</table>
+<p>Discover is broadcast at layer 2 and 3 (MAC FF:FF:FF:FF:FF:FF). Offer and Ack are broadcast at layer 3 but unicast at layer 2 (to the client MAC). Other messages: NAK, Decline, Release, Inform.</p></div><div class="c"><h3>DHCP lease lifecycle <span class="d">explain</span></h3><p>A lease is the time a client may keep an address.</p>
+<ul>
+<li><strong>50% (T1), renewal:</strong> client unicasts a Request to the original server. Ack gives a new lease.</li>
+<li><strong>87.5% (T2), rebinding:</strong> if no answer, client broadcasts a Request to any server.</li>
+<li><strong>Expiry:</strong> no answer, the client must stop using the address and start again with Discover.</li>
+<li><strong>Release:</strong> client gives the address back early (ipconfig /release). Otherwise it just expires and returns to the pool.</li>
+</ul>
+<p>Short leases (an hour) for guest Wi-Fi, long leases (days) for stable wired networks.</p>
+<p>Client states: initialising, selecting, requesting, bound, renewing, rebinding.</p></div><div class="c"><h3>DHCP server configuration: scopes, exclusions, reservations, relay, failover <span class="d">explain</span></h3><ul>
+<li><strong>Scope:</strong> a range of addresses for one subnet, with mask, lease time and options (gateway, DNS). Usually one scope per subnet. A superscope groups scopes.</li>
+<li><strong>Exclusion:</strong> addresses removed from the pool because they are set manually (servers, printers). Prevents duplicates.</li>
+<li><strong>Reservation:</strong> a fixed address always given to one device, identified by its MAC address. Static stability with central control.</li>
+<li><strong>Relay agent:</strong> usually a router interface. Routers do not forward broadcasts, so it turns the client’s broadcast into a unicast to a central server, adding its own address so the server picks the right scope.</li>
+<li><strong>Redundancy:</strong> split scope (80/20), failover pair, clustering. One server is a single point of failure.</li>
+</ul></div><div class="c"><h3>DHCP security, troubleshooting and static vs dynamic <span class="d">explain</span></h3><p><strong>Threats:</strong> rogue DHCP server (false gateway or DNS, enabling interception); starvation attack (forged MACs use up the pool); spoofed Release or Request messages. DHCP has no built-in authentication.</p>
+<p><strong>Defences:</strong> DHCP snooping on switches (only trusted ports may send server messages), port security, rate limiting, authorising servers in the directory, monitoring.</p>
+<p><strong>Troubleshooting:</strong> 169.254.x.x means the server was not reached. Duplicate address: add an exclusion. Pool exhausted: shorten leases or enlarge the scope. Commands: ipconfig /all, /release, /renew.</p>
+<p><strong>Static</strong> for servers and printers, <strong>dynamic</strong> for laptops and phones, <strong>reservation</strong> as the hybrid.</p></div><div class="c"><h3>RARP <span class="d">define</span></h3><p><strong>RARP</strong> (Reverse Address Resolution Protocol) lets a device that knows its own MAC (hardware) address find its IP address. It is the reverse of ARP, which maps IP to MAC.</p>
+<p>A diskless workstation broadcasts a RARP request containing its MAC address. A RARP server on the LAN looks the MAC up in a table and replies with the IP address.</p>
+<p>It is obsolete. BOOTP and then DHCP replaced it, because they also supply mask, gateway and DNS and work across routers with a relay agent.</p></div><div class="c"><h3>Well-known port numbers <span class="d">define</span></h3><p>Match service to port (and know TCP or UDP):</p>
+<table>
+<thead>
+<tr class="header">
+<th>Port</th>
+<th>Service</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>20, 21</td>
+<td>FTP data, control</td>
+</tr>
+<tr class="even">
+<td>22</td>
+<td>SSH</td>
+</tr>
+<tr class="odd">
+<td>23</td>
+<td>Telnet (unencrypted)</td>
+</tr>
+<tr class="even">
+<td>25</td>
+<td>SMTP</td>
+</tr>
+<tr class="odd">
+<td>53</td>
+<td>DNS</td>
+</tr>
+<tr class="even">
+<td>67, 68</td>
+<td>DHCP server, client (UDP)</td>
+</tr>
+<tr class="odd">
+<td>80</td>
+<td>HTTP</td>
+</tr>
+<tr class="even">
+<td>110</td>
+<td>POP3</td>
+</tr>
+<tr class="odd">
+<td>119</td>
+<td>NNTP</td>
+</tr>
+<tr class="even">
+<td>123</td>
+<td>NTP</td>
+</tr>
+<tr class="odd">
+<td>143</td>
+<td>IMAP</td>
+</tr>
+<tr class="even">
+<td>161</td>
+<td>SNMP</td>
+</tr>
+<tr class="odd">
+<td>194</td>
+<td>IRC</td>
+</tr>
+<tr class="even">
+<td>443</td>
+<td>HTTPS</td>
+</tr>
+</tbody>
+</table>
+<p>Mail, web, file transfer and remote login use TCP. DNS lookups, DHCP, NTP and SNMP use UDP.</p></div><div class="c"><h3>DHCP for IPv6 <span class="t">surface level</span> <span class="d">define</span></h3><p>Same purpose, different mechanics. IPv6 can configure itself with stateless autoconfiguration (no server). Stateful DHCPv6 still assigns addresses and options. Clients use UDP port 546, servers 547. Messages go to a multicast address because IPv6 has no broadcast. Message names: Solicit, Advertise, Request, Reply.</p></div><details class="k"><summary>In-class test Q1 [10]: try it, then open</summary><div class="kq"><p>Describe the following server roles: DNS and Exchange (10)</p></div><div class="ka"><p><strong>DNS server (5)</strong></p>
+<p>A <strong>DNS (Domain Name System) server</strong> translates human-friendly domain names such as www.nust.ac.zw into the IP addresses that devices use to reach each other (and can translate an IP back to a name). Without it users would have to remember IP addresses.</p>
+<ul>
+<li>It is a <strong>distributed, hierarchical database</strong>: root servers, top-level domain servers (.com, .zw), then authoritative servers for each domain. Local (recursive) resolvers answer clients and <strong>cache</strong> answers for their TTL.</li>
+<li>It stores <strong>resource records</strong>: A (IPv4), AAAA (IPv6), CNAME (alias), MX (mail server for the domain), NS, PTR (reverse lookup).</li>
+<li>Uses <strong>port 53</strong> (UDP, TCP for zone transfers).</li>
+<li><em>Example:</em> the student types www.nust.ac.zw, the local DNS server finds the IP and the browser connects to it. DHCP normally tells clients which DNS server to use.</li>
+</ul>
+<p><strong>Exchange server (5)</strong></p>
+<p><strong>Microsoft Exchange Server</strong> is a <strong>mail and collaboration server</strong>. It hosts users’ <strong>mailboxes</strong> and handles sending, receiving, storing and routing of e-mail for an organisation.</p>
+<ul>
+<li>Mail is sent and relayed between servers with <strong>SMTP (port 25)</strong>. Clients retrieve mail with <strong>POP3 (110)</strong> or <strong>IMAP (143)</strong>, or directly with Outlook. DNS <strong>MX records</strong> point other servers to it.</li>
+<li>It also provides <strong>shared calendars, contacts, tasks</strong> and meeting scheduling, plus mobile device sync and spam filtering.</li>
+<li>It integrates with <strong>Active Directory</strong>, so one user account gives login, mailbox and permissions.</li>
+<li><em>Example:</em> a company staff member sends mail from Outlook, Exchange delivers it to the recipient’s mailbox and shows free/busy times for meetings.</li>
+</ul></div></details><details class="k"><summary>Mahute, Aug 2026 Q2a (i) [5]: try it, then open</summary><div class="kq"><p>Explain the server role and functions of a DHCP server. (5)</p></div><div class="ka"><p>A <strong>DHCP (Dynamic Host Configuration Protocol) server</strong> automatically gives IP configuration to devices that join a network, so nobody has to set addresses by hand and duplicate-address mistakes are avoided.</p>
+<ul>
+<li>It hands out an <strong>IP address</strong> from a pool (scope), the <strong>subnet mask</strong>, the <strong>default gateway</strong> and <strong>DNS server</strong> addresses, as a <strong>lease</strong> for a limited time.</li>
+<li>Process <strong>DORA</strong>: Discover (client broadcasts), Offer (server proposes), Request (client accepts), Acknowledge (server confirms, lease starts).</li>
+<li>It can <strong>reserve</strong> a fixed address for a device (by MAC), and <strong>exclude</strong> addresses used by servers and printers.</li>
+<li>Uses UDP ports <strong>67</strong> (server) and <strong>68</strong> (client).</li>
+<li><em>Example:</em> a laptop joining campus Wi-Fi receives 10.20.5.37 automatically.</li>
+</ul></div></details><details class="k"><summary>Mahute, Aug 2026 Q2a (ii) [5]: try it, then open</summary><div class="kq"><p>Explain the server role and functions of a file server. (5)</p></div><div class="ka"><p>A <strong>file server</strong> stores files <strong>centrally</strong> on the network and shares them with authorised users and computers.</p>
+<ul>
+<li><strong>Central storage:</strong> shared folders and users’ home folders, so files are not scattered across PCs.</li>
+<li><strong>Access control:</strong> permissions per user or group (read, write, no access) tied to login.</li>
+<li><strong>Backup and recovery</strong> are done in one place, which protects data.</li>
+<li><strong>Collaboration:</strong> everyone works on the same up-to-date copy of a document.</li>
+<li><strong>Management:</strong> storage quotas, file locking, version history.</li>
+<li>Protocols: <strong>SMB/CIFS</strong> (Windows shares), <strong>NFS</strong> (Unix/Linux), FTP.</li>
+<li><em>Example:</em> a department’s shared S: drive where lecturers save notes that students can only read.</li>
+</ul></div></details><p class="top"><a href="#toc">back to contents</a></p></section><section id="T12"><h2>6. Network design and troubleshooting</h2><p class="src">From: Mocks 1-3 (design and troubleshooting parts), DHCP deck (APIPA and troubleshooting), old guide parts 15 and 18 (read only)</p><div class="c"><h3>APIPA (169.254.x.x) and what it tells you <span class="d">explain</span></h3><p><strong>APIPA</strong> (Automatic Private IP Addressing): when a Windows client set to DHCP gets no reply, it gives itself an address in <strong>169.254.0.0/16</strong> (mask 255.255.0.0).</p>
+<ul>
+<li>Works only on the local link. No default gateway, so no Internet and no other subnets.</li>
+<li>It is a <strong>symptom</strong>: the DHCP server was not reached.</li>
+</ul>
+<p><strong>Fix:</strong> check cable or Wi-Fi, switch port, DHCP server running and scope not full, relay agent; then ipconfig /release and /renew.</p></div><div class="c"><h3>ping, ipconfig, tracert <span class="d">explain</span></h3><ul>
+<li><strong>ping</strong>: sends ICMP echo requests to test whether a host is reachable and how long the round trip takes. Shows packet loss.</li>
+<li><strong>ipconfig</strong>: shows the computer’s IP configuration (address, mask, gateway, DNS). /all adds MAC and DHCP lease details. /release and /renew restart DHCP.</li>
+<li><strong>tracert</strong>: shows each router (hop) on the path to a destination and the delay at each, so you can see where the path breaks.</li>
+</ul>
+<p>One line each for 1-2 marks. Add an example for more.</p></div><div class="c"><h3>Troubleshooting method <span class="d">explain</span></h3><p>Work from the bottom up (physical first), changing one thing at a time.</p>
+<ol type="1">
+<li>Check the cable, link lights, Wi-Fi.</li>
+<li>ipconfig: is the address valid or 169.254?</li>
+<li>ping 127.0.0.1 (own TCP/IP stack), then own IP.</li>
+<li>ping the default gateway (local network).</li>
+<li>ping an outside IP such as 8.8.8.8 (routing and Internet).</li>
+<li>ping a name (tests DNS).</li>
+<li>tracert to find the failing hop.</li>
+</ol>
+<p>The first step that fails shows the layer of the fault.</p></div><div class="c"><h3>Network design process <span class="d">explain</span></h3><ol type="1">
+<li><strong>Requirements:</strong> users, applications, availability, security, budget, growth.</li>
+<li><strong>Logical design:</strong> topology, IP plan (subnets, VLSM), services (DHCP, DNS), security zones.</li>
+<li><strong>Physical design:</strong> cabling, devices, locations.</li>
+<li><strong>Security design:</strong> firewall, DMZ, VPN, access control.</li>
+<li><strong>Implement, test, document.</strong></li>
+<li><strong>Operate and monitor.</strong></li>
+</ol>
+<p>Answer a design question in this order and justify each choice.</p></div><div class="c"><h3>Topology choice and redundancy <span class="d">compare</span></h3><p>Mostly a <strong>star</strong> (or extended/hierarchical star) in a building: easy to manage, a cable fault affects one device. Partial <strong>mesh</strong> between sites or core switches for redundancy. Avoid bus (single cable fault stops all) and plain ring.</p>
+<p><strong>Redundancy:</strong> no single point of failure: two links to the ISP, two core switches or routers, dual power (UPS), backup DHCP/DNS, VPN as backup path.</p>
+<p>Justify: reliability, scalability, cost.</p></div><div class="c"><h3>IP addressing plan for a design <span class="d">calculate</span></h3><p>Count hosts per segment, add growth, then choose the smallest block that fits (2^h - 2 hosts). Allocate largest first (VLSM) with no overlaps. Use private ranges (10.x, 172.16.x, 192.168.x). Give each router link a /30. Present a table: subnet, network/prefix, usable range, purpose. Check the numbers: block size and boundaries.</p></div><div class="c"><h3>Devices, firewall and DMZ <span class="d">explain</span></h3><p><strong>Devices:</strong> switches (access and core), router (between subnets and to the ISP), firewall (filters traffic), wireless access points, servers (DHCP, DNS, file, web, mail), VPN gateway between branches.</p>
+<p><strong>Firewall:</strong> hardware or software that filters traffic by rules, between trusted and untrusted networks. Works at layers 3-4 (packet filter), up to 7 (application/next-generation).</p>
+<p><strong>DMZ:</strong> a separate subnet behind the firewall for public servers (web, mail). If a DMZ server is hacked, the internal LAN stays protected. Rule: Internet may reach DMZ only for needed ports; Internet may not reach the LAN; DMZ may not initiate to the LAN.</p></div><p class="top"><a href="#toc">back to contents</a></p></section><section id="T15"><h2>7. Network security (core)</h2><p class="src">From: Network Security slides, Certificate Authority lecture, WLAN security handouts, Mahute Aug 2026 Q5, in-class test Q2, mocks 1-3 Q5, Taapatsa 2025, Ndlovu 2023</p><div class="c"><h3>Security requirements (CIA + authentication) <span class="d">explain</span></h3><p><strong>Confidentiality</strong>: only authorised people can read the data (encryption). <strong>Integrity</strong>: data is not changed without detection (hashes, signatures). <strong>Availability</strong>: the system is there when needed (backups, redundancy, DoS protection). <strong>Authentication</strong>: proof of who is sending or logging in (passwords, certificates, signatures). The slides call the fourth one authenticity/authentication. <strong>Non-repudiation</strong> (sender cannot deny sending) is a useful extra.</p>
+<p>Always give an example: a bank payment. Nobody else reads the amount (confidentiality), nobody changes it (integrity), the bank site is up (availability), the bank knows it was you (authentication).</p></div><div class="c"><h3>Passive and active threats <span class="d">compare</span></h3><p><strong>Passive</strong>: the attacker only watches and copies (eavesdropping, traffic analysis). Nothing changes, so it is very hard to detect. Defence is prevention: encryption.</p>
+<p><strong>Active</strong>: the attacker alters, injects or blocks data (masquerade, replay, modification, DoS). Easier to detect, hard to prevent fully. Defence is detection and recovery plus authentication, integrity checks, firewalls.</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>Passive</th>
+<th>Active</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Action</td>
+<td>Observe only</td>
+<td>Alter, insert, block</td>
+</tr>
+<tr class="even">
+<td>Detection</td>
+<td>Very hard</td>
+<td>Easier</td>
+</tr>
+<tr class="odd">
+<td>Defence</td>
+<td>Prevention (encryption)</td>
+<td>Detect and recover</td>
+</tr>
+</tbody>
+</table></div><div class="c"><h3>Active threats: masquerade, replay, modification, DoS <span class="d">explain</span></h3><p><strong>Masquerade</strong>: pretending to be someone else (stolen password, IP spoofing, fake website, fake email). <strong>Replay</strong>: capture a valid message and send it again later to get an unauthorised effect (defence: timestamps, sequence numbers). <strong>Modification of messages</strong>: change part of a message or reorder messages (defence: hashes, signatures). <strong>Denial of Service</strong>: flood a target with traffic or requests so real users cannot get in (flood and amplification attacks). DoS prevention: firewalls and intrusion detection, limit requests per source, load balancers and distributed servers.</p></div><div class="c"><h3>Symmetric encryption model <span class="d">draw</span></h3><p>Same secret key encrypts and decrypts. Five ingredients: <strong>plaintext</strong>, <strong>encryption algorithm</strong>, <strong>secret key</strong>, <strong>ciphertext</strong>, <strong>decryption algorithm</strong>. Security depends on keeping the key secret, not the algorithm. Problem: the key must reach both sides safely (key distribution).</p>
+<pre class="text"><code>Plaintext -&gt; [Encrypt + key K] -&gt; Ciphertext -&gt; [Decrypt + key K] -&gt; Plaintext</code></pre></div><div class="c"><h3>Asymmetric (public key) encryption and comparison <span class="d">compare</span></h3><p>Two related keys: a <strong>public key</strong> (shared) and a <strong>private key</strong> (kept secret). The slides: public key encrypts, private key decrypts, so no secret has to be shared in advance. Signatures use the reverse: the sender signs with the private key and anyone checks with the public key.</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>Symmetric</th>
+<th>Asymmetric</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Keys</td>
+<td>One shared secret</td>
+<td>Public and private pair</td>
+</tr>
+<tr class="even">
+<td>Speed</td>
+<td>Fast</td>
+<td>Slower</td>
+</tr>
+<tr class="odd">
+<td>Key sharing</td>
+<td>Hard to share safely</td>
+<td>Public key can be published</td>
+</tr>
+<tr class="even">
+<td>Use</td>
+<td>Bulk data</td>
+<td>Key exchange, signatures, first contact</td>
+</tr>
+</tbody>
+</table>
+<p>Internet transactions are with strangers, so asymmetric avoids sharing a secret first. Real systems use both (public key sets up a session key, symmetric carries the data). No RSA maths needed.</p></div><div class="c"><h3>Attacks on encryption: cryptanalysis and brute force <span class="d">explain</span></h3><p>An <strong>attack</strong> is any attempt to expose, alter, disable, destroy or steal an asset. <strong>Cryptanalysis</strong> studies and breaks cryptographic systems by finding weaknesses, without knowing the key. Types named in the slides: ciphertext-only, known-plaintext, chosen-plaintext, chosen-ciphertext, dictionary, birthday, side-channel, linear and differential cryptanalysis, brute force.</p>
+<p><strong>Brute force</strong> tries every possible key or password until one works. Variants: simple, dictionary (list of common passwords), hybrid, credential stuffing (leaked pairs), reverse brute force (one password, many usernames). Works well on a small key space. Defences: longer keys, strong algorithms, salts/IVs, rate limiting and lockout. Concept only, no scripts needed.</p></div><div class="c"><h3>Encryption algorithms: DES, AES and others <span class="d">compare</span></h3><p><strong>DES</strong>: symmetric block cipher, 64-bit blocks, 56-bit key, 16 rounds. Deprecated: key too short, brute-forced. <strong>AES</strong>: symmetric block cipher, 128-bit blocks, keys of 128, 192 or 256 bits. Current standard (HTTPS, VPNs, WPA2, disk encryption). Others by name: 3DES, Blowfish, ChaCha20 (symmetric); RSA, ECC, DSA, ElGamal (asymmetric); SHA-256, MD5, SHA-3 (hash functions).</p>
+<p>Linux cracking tools (names only): hashcat, john (John the Ripper), hydra, openssl.</p>
+<p>Mitigation measures: avoid DES, use AES with 128-bit or longer keys, random IVs, never reuse key/IV pairs, avoid ECB mode, store keys securely, use authenticated encryption (AES-GCM or HMAC).</p></div><div class="c"><h3>Hash functions, digital signatures, non-repudiation <span class="d">explain</span></h3><p>A <strong>hash function</strong> turns a message of any size into a fixed-length <strong>digest</strong>. It is one way (cannot be reversed) and any change in the message changes the digest. <strong>Integrity check</strong>: sender sends message and digest; receiver hashes the message again and compares. Examples: SHA-256, SHA-3 (MD5 is weak).</p>
+<p><strong>Digital signature</strong>: hash the message, then encrypt the digest with the <strong>sender’s private key</strong>. The receiver decrypts with the sender’s public key and compares digests. Match gives <strong>integrity</strong>, <strong>authentication</strong> (only the sender has the private key) and <strong>non-repudiation</strong> (the sender cannot deny sending).</p></div><div class="c"><h3>Certificates, CA and PKI <span class="d">explain</span></h3><p>A <strong>digital certificate</strong> binds an identity (website, company, person) to a public key. A <strong>Certificate Authority (CA)</strong> is a trusted third party that verifies the identity and signs the certificate with its own private key. <strong>PKI (Public Key Infrastructure)</strong>: the CAs, certificates, keys, rules and revocation lists that make public-key security work.</p>
+<p>Issuing: applicant makes a key pair, sends the public key in a Certificate Signing Request, CA verifies identity, CA issues a signed certificate (public key, owner details, validity, CA signature), applicant installs it (e.g. HTTPS). Types: <strong>DV</strong> (domain only), <strong>OV</strong> (organisation checked), <strong>EV</strong> (strictest). Also SSL/TLS and code-signing certificates. <strong>Chain of trust</strong>: root CA (kept offline) signs intermediate CAs, which sign end certificates. Compromised certificates go on a <strong>CRL</strong> or are checked with <strong>OCSP</strong>. Examples: DigiCert, GlobalSign, Sectigo.</p></div><div class="c"><h3>Firewalls <span class="d">compare</span></h3><p>A <strong>firewall</strong> is hardware or software between a trusted internal network and an untrusted one (the Internet) that filters traffic using security rules. Essential because it blocks unauthorised access, enforces policy, is one choke point for logging, limits damage and supports a DMZ, NAT and VPN.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Layers</th>
+<th>How it works</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Packet filter</td>
+<td>3 and 4</td>
+<td>Each packet checked alone: IP, port, protocol</td>
+</tr>
+<tr class="even">
+<td>Stateful inspection</td>
+<td>3 and 4</td>
+<td>Tracks connection state, allows only valid replies</td>
+</tr>
+<tr class="odd">
+<td>Proxy / application gateway</td>
+<td>7</td>
+<td>Middleman, inspects application content</td>
+</tr>
+<tr class="even">
+<td>NGFW</td>
+<td>3 up to 7</td>
+<td>Stateful plus deep inspection, IPS, application awareness</td>
+</tr>
+</tbody>
+</table></div><div class="c"><h3>VPN <span class="d">explain</span></h3><p>A <strong>Virtual Private Network</strong> creates an encrypted tunnel across a public network (the Internet) so remote users or branches communicate as if on a private network. Gives confidentiality, integrity and authentication. Used for remote workers and site-to-site links. Also recommended on public Wi-Fi.</p></div><div class="c"><h3>WLAN security threats <span class="d">explain</span></h3><p>From the handout: unauthorised access and piggybacking, eavesdropping (packet sniffers), DoS, man-in-the-middle, <strong>evil twin</strong> (fake AP with a similar SSID), <strong>rogue AP</strong> (unauthorised AP plugged into the network), DNS cache poisoning, IP and MAC spoofing, configuration issues (weak passwords, outdated encryption), password cracking and brute force. Wireless is a shared open medium, so anyone in range can listen.</p></div><div class="c"><h3>WLAN security: WEP, WPA, WPA2, RADIUS <span class="d">compare</span></h3><p><strong>WEP</strong> (Wired Equivalent Privacy): first Wi-Fi security, one static shared key, easy to crack, obsolete. <strong>WPA</strong>: improvement using <strong>TKIP</strong> (per-packet key mixing and re-keying, so keys keep changing) plus a <strong>message integrity check (MIC)</strong> to detect altered or replayed packets. <strong>WPA2</strong>: replaces the RC4 encryption with <strong>AES</strong>, the stronger standard. <strong>802.1X with RADIUS</strong> (enterprise): a central authentication server checks each user’s credentials; the access point passes the request to the RADIUS server, which accepts or rejects. It gives centralised authentication, authorisation and accounting.</p></div><div class="c"><h3>Common attacks and countermeasures <span class="d">explain</span></h3><p><strong>Phishing</strong>: fake emails or sites trick users into giving credentials. Counter: user training, email filtering, multi-factor authentication. <strong>Man-in-the-middle</strong>: attacker sits between two parties, reads or alters traffic. Counter: encryption (HTTPS/TLS, VPN), certificates. <strong>Eavesdropping</strong>: passive listening, counter: encryption. <strong>Spoofing</strong>: faking an IP, MAC, email or website identity, counter: filtering, authentication, certificates. <strong>DoS</strong>: counter: firewalls, rate limiting, load balancing.</p></div><div class="c"><h3>Network security risks and mitigation <span class="d">explain</span></h3><p>For any ‘describe n risks’ question use: name, how it works, impact, mitigation. Common risks: malware (antivirus, patching, backups), phishing (training, MFA), DoS (firewalls, rate limiting), eavesdropping and MITM (encryption, VPN), weak passwords and unauthorised access (strong passwords, MFA, access control), unpatched software (patch management), insider threats (least privilege, logging).</p></div><details class="k"><summary>In-class test Q2 [5]: try it, then open</summary><div class="kq"><p>What is a firewall and in which layers does it operate? (5)</p></div><div class="ka"><p>A <strong>firewall</strong> is a hardware or software system placed between a trusted internal network and an untrusted network such as the Internet. It monitors traffic and allows or blocks it according to security rules.</p>
+<p><strong>Layers it operates in</strong> depends on the type:</p>
+<ul>
+<li><strong>Packet-filtering firewall</strong>: Layer 3 (network, IP addresses) and Layer 4 (transport, ports and protocol).</li>
+<li><strong>Stateful inspection firewall</strong>: Layers 3 and 4, and it remembers the state of each connection.</li>
+<li><strong>Proxy / application gateway firewall</strong>: Layer 7 (application), inspecting the actual content.</li>
+<li><strong>Next-generation firewall (NGFW)</strong>: Layers 3 up to 7, adding deep packet inspection and intrusion prevention.</li>
+</ul>
+<pre class="text"><code>Internet ---- [ FIREWALL ] ---- Internal LAN
+   untrusted     rules          trusted</code></pre></div></details><details class="k"><summary>Mahute, Aug 2026 Q5a [5]: try it, then open</summary><div class="kq"><p>Define a firewall and explain why firewalls are essential in network security. (5)</p></div><div class="ka"><p>A <strong>firewall</strong> is a hardware or software system between a trusted internal network and an untrusted network (usually the Internet) that monitors and filters traffic according to a security policy.</p>
+<p><strong>Why it is essential:</strong></p>
+<ul>
+<li>It <strong>blocks unauthorised access</strong> from outside, such as port scans and attacks on internal servers.</li>
+<li>It <strong>enforces policy</strong>: only permitted services (for example HTTPS to the web server) get through.</li>
+<li>It is a <strong>single choke point</strong> where traffic can be logged and audited.</li>
+<li>It <strong>limits damage</strong>: it can stop malware calling out and separate public servers in a DMZ.</li>
+<li>It supports <strong>NAT and VPNs</strong>.</li>
+</ul></div></details><details class="k"><summary>Mahute, Aug 2026 Q5b [8]: try it, then open</summary><div class="kq"><p>Compare these firewall technologies: (i) packet-filtering, (ii) stateful inspection, (iii) proxy, (iv) next-generation firewall (NGFW). (8)</p></div><div class="ka"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Packet filtering</th>
+<th>Stateful inspection</th>
+<th>Proxy (application gateway)</th>
+<th>Next-generation firewall (NGFW)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>OSI layers</td>
+<td>3 and 4</td>
+<td>3 and 4</td>
+<td>7</td>
+<td>3 up to 7</td>
+</tr>
+<tr class="even">
+<td>How it decides</td>
+<td>Checks each packet alone against rules (IP, port, protocol)</td>
+<td>Keeps a table of connections, allows only valid replies</td>
+<td>Client talks to the proxy, which inspects the content and makes its own connection to the server</td>
+<td>Stateful filtering plus deep packet inspection, application awareness, built-in intrusion prevention</td>
+</tr>
+<tr class="odd">
+<td>Strength</td>
+<td>Fast, cheap, simple</td>
+<td>More secure, understands connections</td>
+<td>Strong content control, hides internal hosts</td>
+<td>Most complete, one box does many jobs</td>
+</tr>
+<tr class="even">
+<td>Weakness</td>
+<td>No context, cannot see content, spoofing</td>
+<td>Does not inspect application data</td>
+<td>Slower, one proxy per protocol</td>
+<td>Costly, complex</td>
+</tr>
+<tr class="odd">
+<td>Example</td>
+<td>Router ACL</td>
+<td>iptables with connection tracking</td>
+<td>Squid web proxy</td>
+<td>Palo Alto, FortiGate</td>
+</tr>
+</tbody>
+</table>
+<p>Summary: each step adds more awareness. Packet filters see only headers, stateful adds connection memory, proxy reads application content, NGFW combines all with application awareness and intrusion prevention.</p></div></details><p class="top"><a href="#toc">back to contents</a></p></section><section id="T16"><h2>8. Emerging technologies and trends</h2><p class="src">From: Mahute Aug 2026 Q3, Ndlovu Problem 60</p><div class="c"><h3>Internet of Things (IoT) <span class="d">explain</span></h3><p><strong>What:</strong> everyday physical devices with sensors and network connectivity that collect and exchange data with little human involvement. <strong>How:</strong> sensors send data over Wi-Fi, Bluetooth, Zigbee or cellular to a gateway or cloud. <strong>Impact:</strong> many more connected devices (drives IPv6), small traffic flows, automation; risk: weak security. <strong>Example:</strong> smart water meters, farm soil sensors.</p></div><div class="c"><h3>Software-Defined Networking (SDN) <span class="d">explain</span></h3><p><strong>What:</strong> separates the <strong>control plane</strong> (decisions) from the <strong>data plane</strong> (forwarding). <strong>How:</strong> a central controller programs the switches (OpenFlow). <strong>Impact:</strong> central view, automation, fast changes, easier traffic management, lower cost; risk: the controller is a single point of failure. <strong>Example:</strong> Google’s data-centre WAN, SD-WAN for branches.</p></div><div class="c"><h3>Cloud computing <span class="d">explain</span></h3><p><strong>What:</strong> computing resources (servers, storage, applications) delivered <strong>on demand over the Internet</strong>, pay-as-you-go. Models: IaaS, PaaS, SaaS. <strong>Impact:</strong> less in-house hardware, scalability, remote work; makes Internet links and security critical. <strong>Example:</strong> Microsoft 365 or Google Workspace e-mail, a web shop hosted on AWS.</p></div><div class="c"><h3>5G networks <span class="d">explain</span></h3><p><strong>What:</strong> fifth-generation mobile network. <strong>How:</strong> new spectrum, small cells, massive MIMO, network slicing. <strong>Features:</strong> very high speed, very low latency (about 1 ms), many devices per area. <strong>Impact:</strong> real-time services (remote surgery, driverless cars), large-scale IoT, fixed wireless broadband. <strong>Example:</strong> 5G home broadband, Econet and NetOne trials.</p></div><div class="c"><h3>AI in networking <span class="d">explain</span></h3><p><strong>What:</strong> machine learning applied to run networks. <strong>How:</strong> learns from traffic data to predict load, detect intrusions and faults, and tune the network. <strong>Impact:</strong> faster fault detection, real-time threat detection, efficient use of resources; concerns: needs good data, hard to explain, attackers use AI too. <strong>Example:</strong> AI-based intrusion detection, Wi-Fi troubleshooting tools.</p></div><div class="c"><h3>Other networking trends <span class="d">explain</span></h3><p>For a list of five trends (Ndlovu) add: <strong>edge computing</strong> (processing near users, low latency), <strong>Wi-Fi 6/7</strong>, <strong>network virtualisation (NFV)</strong>, <strong>zero-trust security</strong> (never trust, always verify), <strong>SD-WAN</strong>. Give two marks each: what it is and why it matters.</p></div><details class="k"><summary>Mahute, Aug 2026 Q3 (i) [5]: try it, then open</summary><div class="kq"><p>Discuss the <strong>Internet of Things (IoT)</strong> and evaluate its impact on modern communication systems, with a real-world example. [5]</p></div><div class="ka"><p><strong>What it is:</strong> billions of everyday physical objects (meters, cameras, wearables, farm sensors) with sensors and network connectivity that collect and exchange data with little human involvement.</p>
+<p><strong>How it works:</strong> sensors collect readings and send them over Wi-Fi, Bluetooth, Zigbee or cellular links to a gateway or the cloud, where they are stored, analysed and used to trigger actions.</p>
+<p><strong>Impact:</strong> a huge rise in connected devices (which drives IPv6), many small traffic flows, automation and real-time monitoring. Risks: weak default passwords make devices easy to hack (Mirai botnet).</p>
+<p><strong>Example:</strong> smart water meters reporting usage automatically; soil sensors that switch on irrigation on a farm.</p></div></details><details class="k"><summary>Mahute, Aug 2026 Q3 (ii) [5]: try it, then open</summary><div class="kq"><p>Discuss <strong>Software-Defined Networking (SDN)</strong> and evaluate its impact on modern communication systems, with a real-world example. [5]</p></div><div class="ka"><p><strong>What it is:</strong> a way of building networks that <strong>separates the control plane</strong> (the decisions about where traffic goes) from the <strong>data plane</strong> (the forwarding of packets).</p>
+<p><strong>How it works:</strong> a central <strong>SDN controller</strong> programs the switches through software (for example OpenFlow), instead of each device being configured by hand.</p>
+<p><strong>Impact:</strong> a central view of the network, automation, fast changes, easier traffic management and lower cost. Risk: the controller is a single point of failure or attack.</p>
+<p><strong>Example:</strong> Google’s WAN between its data centres, or SD-WAN linking bank branches.</p></div></details><details class="k"><summary>Mahute, Aug 2026 Q3 (iii) [5]: try it, then open</summary><div class="kq"><p>Discuss <strong>cloud computing</strong> and evaluate its impact on modern communication systems, with a real-world example. [5]</p></div><div class="ka"><p><strong>What it is:</strong> computing resources (servers, storage, applications) delivered <strong>on demand over the Internet</strong> and paid for as used. Models: IaaS (virtual machines), PaaS (platforms), SaaS (applications such as e-mail).</p>
+<p><strong>How it works:</strong> providers run large data centres; users connect over the Internet and rent the capacity they need, which can be scaled up or down.</p>
+<p><strong>Impact:</strong> less in-house hardware, lower cost, scalability and remote working. Traffic now flows mostly from users to data centres, so reliable high-bandwidth Internet links and strong security (encryption, identity) are essential.</p>
+<p><strong>Example:</strong> a university using Microsoft 365 or Google Workspace; a company hosting its web shop on AWS.</p></div></details><details class="k"><summary>Mahute, Aug 2026 Q3 (iv) [5]: try it, then open</summary><div class="kq"><p>Discuss <strong>5G networks</strong> and evaluate its impact on modern communication systems, with a real-world example. [5]</p></div><div class="ka"><p><strong>What it is:</strong> the fifth generation of mobile networks, giving <strong>very high speeds, very low latency (about 1 ms)</strong> and support for very many devices per area.</p>
+<p><strong>How it works:</strong> uses new spectrum bands, many small cells, massive MIMO antennas and <strong>network slicing</strong> (virtual networks for different needs).</p>
+<p><strong>Impact:</strong> supports real-time applications (remote surgery, driverless cars, AR/VR), large-scale IoT and fixed wireless home broadband instead of cables. Challenges: cost of many small cells, short range at high frequencies, rural coverage.</p>
+<p><strong>Example:</strong> 5G fixed wireless broadband, or mobile operator 5G trials in Harare.</p></div></details><details class="k"><summary>Mahute, Aug 2026 Q3 (v) [5]: try it, then open</summary><div class="kq"><p>Discuss <strong>artificial intelligence (AI) in networking</strong> and evaluate its impact on modern communication systems, with a real-world example. [5]</p></div><div class="ka"><p><strong>What it is:</strong> the use of <strong>machine learning</strong> to operate networks: predicting traffic, spotting faults and attacks, and tuning the network automatically.</p>
+<p><strong>How it works:</strong> models learn from network data (traffic, logs, performance) and then detect unusual patterns, find the cause of problems and adjust settings, sometimes without a human.</p>
+<p><strong>Impact:</strong> faster fault detection and fewer outages, threats caught in real time, efficient resource use, less manual work. Concerns: needs good data, decisions can be hard to explain, attackers also use AI.</p>
+<p><strong>Example:</strong> an AI-based intrusion detection system that flags unusual traffic; Wi-Fi tools that find the cause of poor performance.</p></div></details><p class="top"><a href="#toc">back to contents</a></p></section><section id="T8"><h2>9. Multiplexing</h2><p class="src">From: Multiplexer handout; Mahute Aug 2026 Q4a; mock papers 2 and 3</p><div class="c"><h3>Multiplexer and demultiplexer <span class="d">define</span></h3><p>A <strong>multiplexer (MUX)</strong> combines <strong>many input signals into one output</strong> on a single link (many into one). A <strong>demultiplexer (DEMUX)</strong> does the reverse: <strong>one input is split into many outputs</strong> (one into many). They work as a pair at the two ends of a link. Multiplexing <strong>saves cost</strong> because one line does the work of many. Uses: telephone networks (many calls on one line), communication systems (several data types on one line), fibre links, memory and GPS satellite signals.</p>
+<pre class="text"><code> A ─┐                                  ┌─► A
+ B ─┼─► [MUX] ═══ one link ═══ [DEMUX]─┼─► B
+ C ─┘                                  └─► C</code></pre></div><div class="c"><h3>Frequency Division Multiplexing (FDM) <span class="d">explain</span></h3><p>The link’s <strong>bandwidth is divided into separate frequency bands (channels)</strong>, one per signal. All signals are sent <strong>at the same time</strong>, each on its own <strong>carrier frequency</strong>. <strong>Guard bands</strong> (unused gaps) between channels prevent interference. Filters at the receiver separate the channels. Used for <strong>analog</strong> signals.</p>
+<p><strong>Example:</strong> radio and TV broadcasting, each station on its own frequency.</p>
+<pre class="text"><code>frequency ▲  ┌──────┐ ch3
+          │  ├──────┤ guard band
+          │  │ ch2  │
+          │  ├──────┤ guard band
+          │  │ ch1  │
+          └──┴──────┴──► time (all channels at once)</code></pre></div><div class="c"><h3>Time Division Multiplexing (TDM) <span class="d">explain</span></h3><p>Each signal gets the <strong>whole link for a short time slot</strong>, one after another in turns. The link is shared by <strong>time</strong>, not by frequency. Used mainly for <strong>digital</strong> signals. Slots repeat in a cycle: A B C A B C …</p>
+<ul>
+<li><strong>Synchronous TDM:</strong> every source gets a fixed slot in every cycle, even if it has nothing to send (wasted slots).</li>
+<li><strong>Statistical TDM:</strong> slots are given only to sources that have data, so the link is used more efficiently.</li>
+</ul>
+<p><strong>Example:</strong> digital telephone trunks carrying many calls.</p>
+<pre class="text"><code> time ──►  | A | B | C | A | B | C | A | B | C |</code></pre></div><div class="c"><h3>Wavelength Division Multiplexing (WDM) <span class="d">explain</span></h3><p>The <strong>optical version of FDM</strong>. Many signals are sent through <strong>one optical fibre</strong> at the same time, each on a <strong>different wavelength (colour) of light</strong>. A multiplexer combines the wavelengths and a demultiplexer separates them at the far end. It multiplies the capacity of an existing fibre without laying new cable.</p>
+<p><strong>Example:</strong> backbone and undersea fibre cables carrying many channels on one fibre.</p>
+<pre class="text"><code> λ1 ─┐                              ┌─ λ1
+ λ2 ─┼─► [MUX] ══ one fibre ══ [DEMUX]─┼─ λ2
+ λ3 ─┘                              └─ λ3</code></pre></div><div class="c"><h3>Comparing FDM, TDM and WDM <span class="d">compare</span></h3><table>
+<thead>
+<tr class="header">
+<th></th>
+<th>FDM</th>
+<th>TDM</th>
+<th>WDM</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Shared by</td>
+<td>Frequency bands</td>
+<td>Time slots</td>
+<td>Light wavelengths</td>
+</tr>
+<tr class="even">
+<td>Signals at same instant?</td>
+<td>Yes</td>
+<td>No, in turns</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>Signal type</td>
+<td>Analog</td>
+<td>Digital</td>
+<td>Optical</td>
+</tr>
+<tr class="even">
+<td>Medium</td>
+<td>Copper, air</td>
+<td>Copper, digital links</td>
+<td>Fibre</td>
+</tr>
+<tr class="odd">
+<td>Example</td>
+<td>Radio/TV stations</td>
+<td>Digital phone trunks</td>
+<td>Backbone fibre</td>
+</tr>
+</tbody>
+</table></div><details class="k"><summary>Mahute, Aug 2026 Q4a(i) [5]: try it, then open</summary><div class="kq"><p>Explain Frequency Division Multiplexing (FDM), with an example.</p></div><div class="ka"><p><strong>Multiplexing</strong> lets several signals share one link. In <strong>FDM</strong> the available bandwidth of the link is divided into <strong>separate frequency bands (channels)</strong>. Each signal is modulated onto its <strong>own carrier frequency</strong> and all the signals are sent <strong>simultaneously</strong>. <strong>Guard bands</strong> between channels stop them interfering, and filters at the receiver separate them again. It is used for analog signals.</p>
+<pre class="text"><code>Source 1 ─► f1 ┐                        ┌─ filter f1 ─► 1
+Source 2 ─► f2 ┼─► one link (f1 f2 f3) ─┼─ filter f2 ─► 2
+Source 3 ─► f3 ┘                        └─ filter f3 ─► 3</code></pre>
+<p><strong>Example:</strong> radio and TV broadcasting: each station has its own frequency, and your set tunes to one.</p></div></details><details class="k"><summary>Mahute, Aug 2026 Q4a(ii) [5]: try it, then open</summary><div class="kq"><p>Explain Wavelength Division Multiplexing (WDM), with an example.</p></div><div class="ka"><p><strong>WDM</strong> is the <strong>optical equivalent of FDM</strong>. Several signals are carried at once on <strong>different wavelengths (colours) of light</strong> in <strong>one optical fibre</strong>. A multiplexer combines the wavelengths onto the fibre and a demultiplexer separates them at the other end. It increases the capacity of a fibre without laying new cable.</p>
+<pre class="text"><code> λ1 ─┐                                  ┌─ λ1
+ λ2 ─┼─► [MUX] ══ one fibre ══ [DEMUX] ─┼─ λ2
+ λ3 ─┘                                  └─ λ3</code></pre>
+<p><strong>Example:</strong> undersea and backbone fibre cables carry many channels on one fibre.</p></div></details><p class="top"><a href="#toc">back to contents</a></p></section><section id="T1"><h2>10. Introduction to data communications</h2><p class="src">From: Lecture 1 slides, Nleya Problem 48 (a, b)</p><div class="c"><h3>Definition of data communications <span class="d">define</span></h3><p><strong>Data communications</strong> is the exchange of data between two devices via some form of transmission medium (such as a wire cable). The devices must be part of a communication system made of <strong>hardware</strong> (physical equipment) and <strong>software</strong> (programs). Write the definition in one sentence, then add the hardware plus software point.</p></div><div class="c"><h3>Four characteristics of an effective system <span class="d">explain</span></h3><p>Delivery, accuracy, timeliness, jitter. <strong>Delivery:</strong> to the correct destination and only that one. <strong>Accuracy:</strong> data not altered, or errors corrected. <strong>Timeliness:</strong> on time, in order, without significant delay (real-time transmission for audio and video). <strong>Jitter:</strong> variation in packet arrival time, the uneven delay of audio or video packets. Give one line of meaning plus one example for each.</p></div><div class="c"><h3>Trends in data communications <span class="d">explain</span></h3><p>Three forces drive data communications: <strong>traffic growth</strong> (voice and data, local and long distance), <strong>development of new services</strong>, and <strong>advances in technology</strong>. Trends: faster and cheaper computing and communications, more intelligent networks, increasing mobility, and the Internet and Web as dominant features of business and personal life. List them in short points.</p></div><div class="c"><h3>The data communications model (five elements) <span class="d">explain</span></h3><p>Source, transmitter, transmission system, receiver, destination. The <strong>source</strong> generates the data (PC, telephone). The <strong>transmitter</strong> encodes it into signals (a modem turns a digital bit stream into an analog signal). The <strong>transmission system</strong> is one line or a whole network. The <strong>receiver</strong> converts the signal back (modem: analog to digital). The <strong>destination</strong> takes the data. Know the workstation-to-server over the telephone network example.</p></div><div class="c"><h3>Five components of a data communications system <span class="d">draw</span></h3><p><strong>Message</strong> (text, numbers, pictures, audio, video), <strong>sender</strong>, <strong>receiver</strong>, <strong>transmission medium</strong> (twisted pair, coaxial, fibre, radio waves) and <strong>protocol</strong> (rules both sides agree on). Draw the sender, medium and receiver as boxes with the protocol spanning both. Do not confuse this list with the five-element model (source, transmitter, system, receiver, destination).</p></div><div class="c"><h3>Simplex, half duplex and full duplex <span class="d">compare</span></h3><p><strong>Simplex:</strong> one direction only (keyboard, monitor, radio). <strong>Half duplex:</strong> both directions, one at a time, whole channel capacity to the sender (walkie-talkie, CB radio). <strong>Full duplex:</strong> both directions at the same time, capacity shared between the directions (telephone). Compare in a table: direction, send/receive, performance, example.</p></div><div class="c"><h3>Serial and parallel transmission <span class="d">compare</span></h3><p><strong>Parallel:</strong> n bits sent per clock tick over n wires. Advantage: speed (n times faster). Disadvantage: cost (n lines), so short distances only. <strong>Serial:</strong> one bit per clock tick over one line, about n times cheaper, used for long distance. Conversion is needed at the interface (parallel to serial at the sender, serial to parallel at the receiver). Serial has three subclasses: asynchronous, synchronous, isochronous.</p></div><div class="c"><h3>Asynchronous transmission <span class="d">explain</span></h3><p>Timing of the signal is unimportant. Each group (usually 8 bits) is sent as a unit, whenever ready. A <strong>start bit</strong> (usually 0) is added before each byte and one or more <strong>stop bits</strong> (usually 1) after it. <strong>Advantages:</strong> simple, cheap, good for small frames at irregular intervals (keyboard); a corrupted character does not affect its neighbours. <strong>Disadvantages:</strong> high overhead (start, stop, parity bits) wastes bandwidth; start bits can be missed or created by interference; speed is limited.</p></div><div class="c"><h3>Synchronous transmission <span class="d">explain</span></h3><p>Bits are combined into longer <strong>frames</strong> of many bytes with no start or stop bits or gaps. The receiver must keep an accurate count of the bits, so timing is critical. <strong>Advantages:</strong> faster and more efficient (about 4 extra bytes for up to 64 k bits), little distortion, high speed, computer-to-computer. <strong>Disadvantages:</strong> complex and expensive; an error can lose the whole block; characters must be stored until a block is built, so it is unsuitable for irregular character arrival.</p></div><div class="c"><h3>Isochronous transmission <span class="d">explain</span></h3><p>For real-time audio and video, where uneven delays between frames are not acceptable (TV: 30 images per second). Synchronising characters is not enough, so the <strong>entire bit stream</strong> is synchronised and data arrives at a <strong>fixed rate</strong>. <strong>Advantages:</strong> guaranteed rate (almost deterministic), low overhead, high speed. <strong>Disadvantage:</strong> the clocking device must be fault tolerant.</p></div><p class="top"><a href="#toc">back to contents</a></p></section><section id="T2"><h2>11. Networks</h2><p class="src">From: Lecture 2 slides (all), exercise slide</p><div class="c"><h3>Definition of a network and its purposes <span class="d">define</span></h3><p>A network is a set of devices (<strong>nodes</strong>) connected by communication links. A computer network is two or more autonomous computers linked to <strong>share resources</strong> (files, printers), share application software, allow electronic communication and increase productivity. A node is any device that can send or receive data (computer, printer).</p></div><div class="c"><h3>Features of a computer network <span class="d">explain</span></h3><p>Sharing, speed, scalability, integration, security, cost effectiveness. Learn each with one line: sharing of files, software and hardware; speed comparable with a centralised system; networks must grow over time; components work in a coordinated way; access rights restrict sharing; networking cuts hardware and software cost.</p></div><div class="c"><h3>Network applications <span class="d">explain</span></h3><p>Resource sharing (printers, storage), e-mail and FTP, information sharing on the Web, dynamic web pages, IP phones, video conferences, parallel computing, instant messaging. Be ready to give uses in airline and railway reservation systems (shared central database, real-time seat availability, many booking points).</p></div><div class="c"><h3>Network criteria: performance, reliability, security <span class="d">explain</span></h3><p><strong>Performance:</strong> transit time (message from one device to another) and response time (inquiry to response); measured by throughput and delay, which pull against each other. Depends on users, medium, hardware and software. <strong>Reliability:</strong> frequency of failure, recovery time, robustness in a catastrophe. <strong>Security:</strong> protection from unauthorised access, damage, and recovery policies.</p></div><div class="c"><h3>Types of connection: point-to-point and multipoint <span class="d">compare</span></h3><p><strong>Point-to-point:</strong> a dedicated link between two devices, whole capacity reserved (TV infrared remote). <strong>Multipoint (multidrop):</strong> more than two devices share one link. If devices use it simultaneously it is <strong>spatially shared</strong>; if they take turns it is <strong>time-shared</strong>.</p></div><div class="c"><h3>Mesh topology <span class="d">draw</span></h3><p>Every node connected to every other node. Links in a full mesh = <strong>n(n-1)/2</strong>; each device needs <strong>n-1</strong> ports. <strong>Advantages:</strong> dedicated links carry their own load, robust, private, easy fault isolation. <strong>Disadvantages:</strong> lots of cabling, hard to install, bulky wiring, expensive hardware. A partial mesh is a cheaper way to add redundancy.</p></div><div class="c"><h3>Star topology <span class="d">draw</span></h3><p>Each device has a dedicated point-to-point link only to a central controller (hub or switch), which relays data. <strong>Advantages:</strong> cheaper than mesh, easy to install and reconfigure, robust (one link fails, others work), easy fault isolation. <strong>Disadvantage:</strong> the hub is a single point of failure; more cable than bus or ring.</p></div><div class="c"><h3>Bus topology <span class="d">draw</span></h3><p>All devices connected to a single backbone cable. <strong>Advantages:</strong> works well for a small network, easy to connect in a line, less cable than star. <strong>Disadvantages:</strong> hard to find faults, poor for large networks, terminators needed at both ends, more devices slow it down, a cable break fails or splits the network.</p></div><div class="c"><h3>Ring topology <span class="d">draw</span></h3><p>Devices form a circular path, data travels from device to device (unidirectional or bidirectional). <strong>Advantages:</strong> one direction reduces collisions, no server needed, high speed, easy to add workstations. <strong>Disadvantages:</strong> all data passes through every workstation (slower than star), one shutdown affects the network, hardware is more expensive. <strong>Hybrid:</strong> a combination, e.g. a star whose branches are buses.</p></div><div class="c"><h3>Types of network by size: PAN, LAN, MAN, WAN <span class="d">compare</span></h3><p><strong>PAN:</strong> around one person, 0 to 10 m, Bluetooth, WPAN. <strong>LAN:</strong> building or campus, up to about 1 km, privately owned, fewer than 5,000 devices. <strong>MAN:</strong> a city, up to about 50 km, fibre, cable TV network. <strong>WAN:</strong> over 50 km, the largest, often leased lines, high setup cost, more errors, lower security. Give distance, example, advantage and disadvantage.</p></div><div class="c"><h3>LAN versus WAN <span class="d">compare</span></h3><p>LAN: small scope, owned by the same organisation that owns the devices (management falls on the user, capital investment), much higher internal data rates. WAN: wide scope, much of it leased from carriers, lower rates. Also know client/server versus peer-to-peer, broadcast versus point-to-point networks, and tree versus star (exercise slide).</p></div><p class="top"><a href="#toc">back to contents</a></p></section><section id="T3"><h2>12. Interconnecting devices</h2><p class="src">From: Course outline, Nleya Problem 52, old guide 4.5 to 4.6 (summary only), Mahute and mock questions on routers</p><div class="c"><h3>Repeater and hub (layer 1) <span class="d">explain</span></h3><p><strong>Repeater:</strong> physical layer; <strong>regenerates</strong> the signal to extend the distance (it does not only amplify). <strong>Hub:</strong> a multiport repeater; sends every frame out of <strong>all</strong> ports. One shared collision domain, half duplex, little security. Both work on bits only and do not read addresses.</p></div><div class="c"><h3>Bridge and switch (layer 2) <span class="d">explain</span></h3><p><strong>Bridge:</strong> data link layer; joins two LAN segments and filters or forwards using <strong>MAC addresses</strong> from a table it learns. <strong>Switch:</strong> a multiport bridge; forwards only to the destination port, full duplex, each port its own collision domain. One broadcast domain (unless VLANs). Switch versus hub: dedicated bandwidth, no collisions, more secure.</p></div><div class="c"><h3>Router (layer 3) <span class="d">explain</span></h3><p>Connects <strong>different networks</strong> (subnets). Forwards <strong>packets by IP address</strong> using a routing table and chooses the best path. Blocks broadcasts, so each interface is its own broadcast domain. A router is how hosts in different subnets (e.g. three departments) communicate. Switch versus router: MAC addresses in one network versus IP addresses between networks.</p></div><div class="c"><h3>Gateway and access point <span class="d">explain</span></h3><p><strong>Gateway:</strong> translates between different protocols or architectures; can work up to the application layer (e-mail gateway, VoIP gateway). It is often the router that gives access to another network. <strong>Access point:</strong> layer 2; connects wireless clients to the wired LAN.</p></div><div class="c"><h3>Devices and OSI layers summary <span class="d">compare</span></h3><p>Repeater and hub: Layer 1 (Physical). Bridge, switch, access point: Layer 2 (Data link). Router: Layer 3 (Network). Gateway: up to Layer 7. A table of device, layer, what it reads and what it does is the safest way to answer.</p></div><div class="c"><h3>Collision and broadcast domains <span class="d">calculate</span></h3><p>A <strong>collision domain</strong> is the set of devices whose transmissions can collide; a <strong>broadcast domain</strong> is the set that receives a broadcast. Hub: one collision domain. Switch: every port is a collision domain, one broadcast domain. Router: every interface is a separate broadcast domain. Count by: switch ports, hub segments, router interfaces.</p></div><div class="c"><h3>Transparent bridges and backward learning <span class="d">draw</span></h3><p>The bridge starts with an empty table. For each frame: (1) <strong>learn</strong> source MAC and arrival port; (2) look up destination: <strong>unknown or broadcast, flood</strong> to all ports except arrival; <strong>known on another port, forward</strong> to that port; <strong>known on the same port, filter</strong> (drop). Entries age out. Spanning Tree Protocol prevents loops. Show tables after each frame.</p></div><div class="c"><h3>Personal Area Network summary <span class="d">explain</span></h3><p>A PAN covers the area around one person (about 10 m) and connects personal devices. Technologies: Bluetooth, infrared, Zigbee, NFC, wired USB. Pairing, then a piconet (one master, up to 7 active slaves). Wired is faster and more secure, wireless is mobile and convenient. Threats: bluejacking, bluesnarfing, bluebugging. Protect with encryption, hidden discoverability, updates.</p></div><p class="top"><a href="#toc">back to contents</a></p></section><section id="T7"><h2>13. Transmission media</h2><p class="src">From: Lecture 4 Transmission Media slides; Mahute Aug 2026 Q1a (throughput/bandwidth context); mock papers 2 and 3; Taapatsa 2025; Nleya 2022/2023</p><div class="c"><h3>What transmission media is and where it sits <span class="d">define</span></h3><p><strong>Transmission media</strong> is the physical path (channel) that carries information from sender to receiver. In copper the bits travel as <strong>electrical signals</strong>, in fibre as <strong>light pulses</strong>, in the air as <strong>radio waves</strong>. It is a <strong>Layer 1 (Physical layer)</strong> component of the OSI model. Wired media: the medium matters more. Wireless media: the signal matters more. Media differ in bandwidth, delay, cost and ease of installation and maintenance.</p>
+<p>Note: one slide says fibre uses ‘electrical signals’. That is a slip. Fibre uses <strong>light pulses</strong>; write that in the exam.</p></div><div class="c"><h3>Design factors and characteristics of a good medium <span class="d">explain</span></h3><p>Three design factors from the slides:</p>
+<ol type="1">
+<li><strong>Bandwidth:</strong> with everything else equal, more bandwidth means a higher data rate.</li>
+<li><strong>Transmission impairment:</strong> the received signal differs from the sent one.</li>
+<li><strong>Interference:</strong> unwanted signal added while the signal travels.</li>
+</ol>
+<p>A good medium (mock/Taapatsa style): high bandwidth, low attenuation, immunity to noise and interference, security (hard to tap), reasonable cost and easy installation, durability. Pick any three and give one sentence on <strong>why</strong> each matters.</p></div><div class="c"><h3>Transmission impairments: attenuation, distortion, noise <span class="d">explain</span></h3><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Impairment</th>
+<th>Meaning</th>
+<th>One remedy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Attenuation</strong></td>
+<td>Loss of signal strength (energy) as distance grows</td>
+<td>Repeaters or amplifiers; shorter cable runs; fibre</td>
+</tr>
+<tr class="even">
+<td><strong>Distortion</strong></td>
+<td>The <strong>shape</strong> of the signal changes because frequency components travel at different speeds and arrive at different times (delay distortion)</td>
+<td>Better-quality medium, equalisers</td>
+</tr>
+<tr class="odd">
+<td><strong>Noise</strong></td>
+<td>Unwanted signal added to the data on the way</td>
+<td>Shielding, twisted pairs, fibre</td>
+</tr>
+</tbody>
+</table>
+<p>Interference is the disruption by an added unwanted signal (for example another cable or device).</p></div><div class="c"><h3>Guided and unguided media (classification) <span class="d">compare</span></h3><p><strong>Guided (bounded, wired):</strong> the signal is directed along a physical path. Examples: twisted pair, coaxial cable, fibre optic.</p>
+<p><strong>Unguided (unbounded, wireless):</strong> the signal travels through air, water or vacuum with no cable. Examples: radio, microwave, infrared, satellite.</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>Guided</th>
+<th>Unguided</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Path</td>
+<td>Physical cable</td>
+<td>Open space</td>
+</tr>
+<tr class="even">
+<td>Mobility</td>
+<td>Limited</td>
+<td>High</td>
+</tr>
+<tr class="odd">
+<td>Security</td>
+<td>Harder to tap</td>
+<td>Easier to intercept</td>
+</tr>
+<tr class="even">
+<td>Interference</td>
+<td>Less</td>
+<td>More (weather, other devices)</td>
+</tr>
+</tbody>
+</table></div><div class="c"><h3>Twisted pair: UTP and STP <span class="d">draw</span></h3><pre class="text"><code>Twisted pair                        UTP                  STP
+ two insulated copper wires         ┌ jacket ┐           ┌ jacket ┐
+ twisted in a spiral:               │ pairs  │           │ mesh/foil shield
+   ╲╱╲╱╲╱╲╱╲╱                       │ only   │           │ round the pairs
+   ╱╲╱╲╱╲╱╲╱╲                       └────────┘           └────────┘
+ (twists cut interference)          cheap, no shield     dearer, better noise immunity</code></pre>
+<p>Two insulated copper wires twisted in a regular spiral. <strong>The twisting reduces electromagnetic interference</strong>; more twists per foot means less noise. Cheap, light, easy to install, common in LANs and phone lines.</p>
+<ul>
+<li><strong>UTP (unshielded):</strong> cheap and easy, used for high-speed LANs, but short distances because of attenuation. Categories (Cat 1 to Cat 5) show rising speed; you do not need the numbers.</li>
+<li><strong>STP (shielded):</strong> a mesh/foil shield round the wires gives a higher rate and better noise protection, but it costs more than UTP and coax.</li>
+</ul></div><div class="c"><h3>Coaxial cable <span class="d">draw</span></h3><pre class="text"><code>   ┌──────────────────────────────────────┐  outer jacket (plastic sheath)
+   │  ┌────────────────────────────────┐  │  outer conductor (copper mesh / braid):
+   │  │  ┌──────────────────────────┐  │  │     screens against EMI
+   │  │  │   ┌──────────────────┐   │  │  │  insulation (non-conductive middle layer)
+   │  │  │   │ copper inner core│   │  │  │  inner conductor: carries the signal
+   │  │  │   └──────────────────┘   │  │  │
+   │  │  └──────────────────────────┘  │  │
+   │  └────────────────────────────────┘  │
+   └──────────────────────────────────────┘</code></pre>
+<p>Two conductors sharing one axis: a <strong>copper inner conductor</strong>, a <strong>non-conductive insulating layer</strong>, an <strong>outer conductor of copper mesh</strong> (blocks EMI) and a plastic jacket. Higher frequency range than twisted pair. Example: TV aerial and cable-TV wire. <strong>Baseband</strong> carries a single signal at high speed; <strong>broadband</strong> carries multiple signals at once. Connector: <strong>BNC</strong>.</p></div><div class="c"><h3>Fibre optic cable: structure and elements <span class="d">draw</span></h3><pre class="text"><code>Cross-section (end view)            Side view (light path)
+
+   ┌───────────────────┐            ═══ Jacket (plastic) ═══════════════
+   │      Jacket       │            ─── Cladding (lower refractive idx) ─
+   │  ┌─────────────┐  │            ~~~ Core: light pulses zig-zag ~~~~~&gt;
+   │  │  Cladding   │  │            ─── Cladding ────────────────────────
+   │  │  ┌───────┐  │  │            ═══ Jacket ══════════════════════════
+   │  │  │ CORE  │  │  │
+   │  │  └───────┘  │  │            Light stays in the core because it is
+   │  └─────────────┘  │            reflected at the core/cladding boundary.
+   └───────────────────┘</code></pre>
+<p>Uses <strong>pulses of light</strong>, not electricity. Elements:</p>
+<ul>
+<li><strong>Core:</strong> thin glass or plastic strand where the light travels (larger core, more light).</li>
+<li><strong>Cladding:</strong> glass layer with a <strong>lower refractive index</strong> so light is reflected back into the core.</li>
+<li><strong>Jacket:</strong> plastic coating that protects against shock, heat, cold and interference and keeps the fibre strong.</li>
+</ul></div><div class="c"><h3>Fibre versus copper <span class="d">compare</span></h3><p>Fibre advantages over copper (slide list):</p>
+<ol type="1">
+<li><strong>Greater bandwidth</strong> (carries more data).</li>
+<li><strong>Faster speed</strong> (light).</li>
+<li><strong>Longer distances</strong> (low attenuation).</li>
+<li><strong>Better reliability</strong> (immune to EMI and temperature changes that upset copper).</li>
+<li><strong>Thinner, lighter and sturdier</strong> (withstands more pull).</li>
+</ol>
+<p>Also hard to tap, so more secure. Drawback: higher installation cost for fibre, and special skill to join (splice) it.</p></div><div class="c"><h3>Connectors <span class="d">define</span></h3><p>Connectors join parts of guided media so a continuous channel exists. <strong>RJ-45</strong> goes on twisted pair (Ethernet LAN cable). <strong>BNC</strong> goes on coaxial cable. Know the two pairings; no other connector types are needed.</p></div><div class="c"><h3>Guided media: applications, advantages, disadvantages <span class="d">explain</span></h3><p><strong>Applications:</strong> LANs (twisted pair and coax), WANs (fibre, for high bandwidth over long distances), internet backbone (high-capacity fibre between countries and continents), telecommunication networks.</p>
+<p><strong>Advantages:</strong> reliable, secure (hard to tap), high bandwidth (fibre), less affected by interference, consistent performance, fibre suits long distances, cheap for short distances (twisted pair).</p>
+<p><strong>Disadvantages:</strong> limited mobility (devices tied to the cable), cables can be cut or damaged, installation cost for long distances, some types limited in bandwidth (twisted pair), depends on physical infrastructure, environmental impact of making and disposing cable.</p></div><div class="c"><h3>Unguided media: radio, microwave, infrared, satellite <span class="d">define</span></h3><p>Definition depth only.</p>
+<ul>
+<li><strong>Radio:</strong> radio waves spread in all directions and pass through walls. Broadcast radio, Wi-Fi, cellular.</li>
+<li><strong>Microwave:</strong> high-frequency radio that needs <strong>line of sight</strong> between dishes. Used for point-to-point links and satellite links. Weather, especially rain, can weaken it.</li>
+<li><strong>Infrared:</strong> short range, line of sight, cannot pass through walls. TV remote controls.</li>
+<li><strong>Satellite:</strong> a satellite in orbit receives, amplifies and sends the signal back to earth. Covers large areas and remote places. Delay is long (high latency).</li>
+</ul></div><p class="top"><a href="#toc">back to contents</a></p></section><section id="T10"><h2>14. Wireless networks</h2><p class="src">From: The Components of a Wireless Network handout; The Types of Wireless Technology handout (handout depth only)</p><div class="c"><h3>Components of a wireless network <span class="d">define</span></h3><ul>
+<li><strong>Clients:</strong> end-user devices (phones, tablets, laptops, desktops) that connect by Wi-Fi. They let users move around while staying connected (a warehouse worker with a scanner).</li>
+<li><strong>Access point (AP):</strong> advertises a network name, the <strong>SSID</strong> (Service Set Identifier), and bridges wireless clients to the wired LAN (Ethernet) and so to the internet.</li>
+</ul>
+<p>Several clients can share one AP, but too many users with heavy traffic (for example HD video) cause congestion and poor performance.</p></div><div class="c"><h3>How a Wi-Fi network works <span class="d">explain</span></h3><p>Wi-Fi sends signals using <strong>radio waves</strong>.</p>
+<ol type="1">
+<li>The AP advertises the SSID using transmissions called <strong>beacons</strong> (an announcement: ‘I have a network here’).</li>
+<li>A client receives the beacon and converts the RF signal to digital data.</li>
+<li>To join, the client sends messages to the AP: <strong>association</strong> and, where security is on, <strong>authentication</strong> (credentials). If either fails, it cannot join.</li>
+<li>Data then moves: digital data is <strong>modulated</strong> into an RF signal for the air, then <strong>demodulated</strong> back to digital at the receiver, and forwarded to its destination.</li>
+</ol></div><div class="c"><h3>Frequency bands and interference <span class="d">explain</span></h3><p>Wi-Fi uses the <strong>2.4 GHz</strong> and <strong>5 GHz</strong> bands (6 GHz is being added). These are different from the cellular bands. Other devices also use 2.4 GHz (Bluetooth, ZigBee, cordless keyboards, A/V equipment), so they can cause <strong>interference</strong>.</p></div><div class="c"><h3>Wi-Fi standards (IEEE 802.11) <span class="d">compare</span></h3><p>The standard is <strong>IEEE 802.11</strong>. Letters mark amendments. Handout depth only.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Standard</th>
+<th>Band</th>
+<th>Key point</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>802.11a</td>
+<td>5 GHz</td>
+<td>Up to 54 Mbps, OFDM</td>
+</tr>
+<tr class="even">
+<td>802.11b</td>
+<td>2.4 GHz</td>
+<td>Up to 11 Mbps, CCK</td>
+</tr>
+<tr class="odd">
+<td>802.11g</td>
+<td>2.4 GHz</td>
+<td>OFDM in 2.4 GHz, backward compatible</td>
+</tr>
+<tr class="even">
+<td>802.11n</td>
+<td>2.4 and 5 GHz</td>
+<td>MIMO (multiple antennas)</td>
+</tr>
+<tr class="odd">
+<td>802.11ac</td>
+<td>5 GHz</td>
+<td>Faster, built on n</td>
+</tr>
+<tr class="even">
+<td>802.11ax (Wi-Fi 6)</td>
+<td>All bands</td>
+<td>OFDMA, better efficiency and throughput</td>
+</tr>
+</tbody>
+</table></div><div class="c"><h3>Wi-Fi connection modes <span class="d">compare</span></h3><ul>
+<li><strong>Infrastructure:</strong> most common. Clients connect through an <strong>access point</strong> to the wider network.</li>
+<li><strong>Ad hoc (peer-to-peer):</strong> no AP; devices connect <strong>directly</strong> to each other.</li>
+<li><strong>Wi-Fi Direct:</strong> a form of ad hoc with extra features, no AP (for example phone to TV).</li>
+<li><strong>Hotspot:</strong> a wireless network in a public place (coffee shop, airport), free or paid; a phone can share its internet as a hotspot.</li>
+</ul></div><div class="c"><h3>Types of wireless technology <span class="d">define</span></h3><p>Wireless sends information through the air with electromagnetic waves (radio, infrared, satellite) with no cables. Types in the handout:</p>
+<ul>
+<li><strong>Satellite:</strong> space segment (the satellite) plus ground segment (stations); the satellite amplifies and returns the signal.</li>
+<li><strong>Infrared:</strong> short range, needs a photo LED transmitter and photodiode receiver; TV remotes.</li>
+<li><strong>Broadcast radio:</strong> the first wireless communication; radios, citizens’ bands.</li>
+<li><strong>Wi-Fi:</strong> a wireless router is the hub; close range; must be password protected.</li>
+<li><strong>Microwave:</strong> terrestrial or satellite; affected by bad weather.</li>
+<li><strong>Bluetooth:</strong> short range data exchange between devices (phone to headset, mouse, keyboard).</li>
+</ul></div><div class="c"><h3>Advantages and disadvantages of wireless <span class="d">explain</span></h3><p><strong>Advantages:</strong> fast data transfer, cheaper installation and maintenance (no cables), internet from anywhere, helpful for remote workers such as doctors.</p>
+<p><strong>Disadvantages:</strong> signals travel through the air so an <strong>unauthorised person can capture them easily</strong>, so the network must be secured (passwords, encryption) to stop misuse.</p></div><p class="top"><a href="#toc">back to contents</a></p></section><section id="T14"><h2>15. Error detection and control</h2><p class="src">From: Student mock papers 1-3, older papers (Nleya 2022/2023, Taapatsa 2025); not in the lecture slides</p><div class="c"><h3>Errors and redundancy <span class="d">define</span></h3><p>Noise changes bits. A <strong>single-bit error</strong> changes one bit; a <strong>burst error</strong> changes two or more bits in a run. Detection works by adding <strong>redundant bits</strong> computed from the data; the receiver recomputes and compares. Methods in order of strength: parity, two-dimensional parity, checksum, CRC. Correction needs more redundancy still (FEC).</p></div><div class="c"><h3>Single parity check <span class="d">explain</span></h3><p>Add one bit so the number of 1s is <strong>even</strong> (even parity) or <strong>odd</strong>. Receiver recounts. Example: 1011001 has four 1s, even parity bit 0, sent as 10110010.</p>
+<p>Detects any <strong>odd</strong> number of bit errors; misses an <strong>even</strong> number (two flips). Cannot locate or correct the error.</p></div><div class="c"><h3>Two-dimensional parity <span class="d">calculate</span></h3><p>Arrange data in rows; add a parity bit to every row and a parity row for the columns. One flipped bit breaks <strong>one row and one column</strong>; the crossing is the bad bit, so a <strong>single-bit error can be corrected</strong>. Detects 1, 2 and 3-bit errors and most bursts; misses four errors at the corners of a rectangle.</p></div><div class="c"><h3>Checksum <span class="d">calculate</span></h3><p>Split the data into equal segments (usually 8 or 16 bits). Add them in <strong>one’s complement</strong> (wrap any carry round to the right-hand end). <strong>Checksum = complement of the sum.</strong> Send data plus checksum. Receiver adds all segments including the checksum and complements: <strong>all zeros = accept</strong>. Used by IP, TCP and UDP. Show every addition on its own line.</p></div><div class="c"><h3>CRC (cyclic redundancy check) <span class="d">calculate</span></h3><p>Agree a generator of k bits. Append k-1 zeros to the data, divide with <strong>modulo-2 (XOR) division</strong>, the remainder is the CRC. Transmit data + CRC. Receiver divides the codeword by the generator: <strong>remainder 0 = accept</strong>, non-zero = error. Show the long division, the remainder, the codeword and the receiver’s check. Used in Ethernet and HDLC at the data link layer. Strongest of the four methods; catches burst errors up to the CRC length.</p></div><div class="c"><h3>FEC and BEC <span class="d">compare</span></h3><p><strong>FEC:</strong> enough redundancy for the receiver to <strong>correct</strong> errors itself; no retransmission; more overhead. <strong>BEC (ARQ):</strong> redundancy to <strong>detect</strong> only; receiver requests retransmission; needs a return channel.</p>
+<p><strong>Unidirectional channel:</strong> only FEC. <strong>Bidirectional:</strong> BEC when errors are rare; FEC when delay is long or errors frequent (satellite, wireless). Often combined.</p></div><div class="c"><h3>ARQ and flow control (surface) <span class="t">surface level</span> <span class="d">explain</span></h3><p>ARQ methods use ACK, NAK and timeouts. <strong>Stop-and-wait:</strong> one frame at a time. <strong>Go-back-N:</strong> window of frames; on an error resend the bad frame and all after it. <strong>Selective repeat:</strong> resend only the bad frame, receiver buffers the rest. <strong>Flow control</strong> stops a fast sender flooding a slow receiver (sliding window). Know the one-line difference only.</p></div><div class="c"><h3>Hamming distance <span class="t">sidelined</span> <span class="d">calculate</span></h3><p>Hamming distance = number of bit positions in which two codewords differ. For a code take the <strong>minimum</strong> over all pairs, d(min). <strong>Detects d(min) - 1</strong> errors and <strong>corrects floor((d(min) - 1)/2)</strong>. Example: d = 3 detects 2, corrects 1. Sidelined: only needed if time allows.</p></div><p class="top"><a href="#toc">back to contents</a></p></section><h2 class="tierh">Surface level</h2><section id="T9"><h2>16. Signals basics, bandwidth, throughput and latency</h2><p class="src">From: Lecture slides; mock 2 Q2c; Taapatsa Nov 2025 Q1a; Mahute Aug 2026 Q1a(v)</p><div class="c"><h3>Analog versus digital signals <span class="d">draw</span></h3><p><strong>Analog</strong> signals vary continuously (smooth curve) and can take any value in a range, such as voice. <strong>Digital</strong> signals have a limited set of values, usually two levels (1 and 0).</p>
+<pre class="text"><code>Analog: continuous wave      Digital: two levels
+   .--.    .--.                 ┌──┐  ┌─┐
+  /    \  /    \            ────┘  └──┘ └──
+ -      \/      -              1  0  1 1 0</code></pre>
+<p><strong>Why digital is preferred:</strong> less affected by noise (the receiver only decides 1 or 0), can be <strong>regenerated</strong> with repeaters so errors do not build up, easy to store, process and encrypt by computers, supports error detection and multiplexing, and cheaper to build.</p></div><div class="c"><h3>Bandwidth, throughput and latency <span class="d">define</span></h3><ul>
+<li><strong>Bandwidth:</strong> the <strong>maximum</strong> data rate a link can carry (bits per second, e.g. 100 Mbps).</li>
+<li><strong>Throughput:</strong> the <strong>actual</strong> rate of data delivered per second. It is usually <strong>lower</strong> than bandwidth because of delays, errors and sharing.</li>
+<li><strong>Latency (delay):</strong> the time for data to travel from source to destination (ms).</li>
+</ul>
+<p>High bandwidth does not guarantee low latency (a satellite link has high bandwidth and high latency).</p></div><div class="c"><h3>Simple throughput and latency calculations <span class="d">calculate</span></h3><p><strong>Propagation delay</strong> = distance ÷ speed of the signal. <strong>Transmission delay</strong> = message size ÷ data rate. <strong>Latency</strong> = propagation delay + transmission delay (queuing and processing are ignored unless given). <strong>Throughput</strong> = data delivered ÷ time taken.</p>
+<p>Keep units straight: bits and bits per second, metres and metres per second. Signal speed in cable is about 2 × 10^8 m/s unless given.</p></div><details class="k"><summary>Mahute, Aug 2026 Q1a(v) [2]: try it, then open</summary><div class="kq"><p>Explain throughput.</p></div><div class="ka"><p><strong>Throughput</strong> is the <strong>actual</strong> amount of data successfully delivered from source to destination per unit time (for example Mbps). It is usually lower than the link’s bandwidth because of delays, errors, retransmissions and sharing of the link.</p></div></details><p class="top"><a href="#toc">back to contents</a></p></section><section id="T17"><h2>17. Mobile/cellular communication and multiple access</h2><p class="src">From: Ndlovu Problem 61</p><div class="c"><h3>Cellular concept <span class="d">explain</span></h3><p>Coverage area divided into <strong>cells</strong>, each served by a base station. The same frequencies are <strong>reused</strong> in cells far apart, which multiplies capacity. <strong>Handoff</strong> keeps a call going as the user moves between cells.</p></div><div class="c"><h3>FDMA, TDMA and CDMA <span class="d">compare</span></h3><p>Multiple access lets many users share one medium. <strong>FDMA:</strong> each user has own frequency band. <strong>TDMA:</strong> users share a frequency by taking turns in time slots (GSM). <strong>CDMA:</strong> all users transmit together on the same band, each with a unique code. Learn the idea and one advantage and disadvantage of each.</p></div><p class="top"><a href="#toc">back to contents</a></p></section><section id="T18"><h2>18. WAN technologies</h2><p class="src">From: Course outline (WAN technologies), old guide Part 12 (concepts only)</p><div class="c"><h3>What a WAN technology does and how it has changed <span class="d">explain</span></h3><p>A WAN joins sites far apart, usually using lines leased from a carrier. Older technologies: <strong>ISDN</strong> (digital telephone lines carrying voice and data), <strong>X.25</strong> (packet switching with error control at every hop), <strong>Frame Relay</strong> (a streamlined X.25 with errors left to the end systems), <strong>ATM</strong> (small fixed-size cells, good for voice and video). Today: MPLS, VPNs, fibre, cellular. No data rates needed.</p></div><p class="top"><a href="#toc">back to contents</a></p></section><h2 class="tierh">Sidelined</h2><section id="T19"><h2>19. Sidelined link-layer extras</h2><p class="src">From: Course outline (Ethernet CSMA/CD/CA, IBM Token Ring), old guide 4.1 to 4.3 (kept short)</p><div class="c"><h3>CSMA and CSMA/CD <span class="d">explain</span></h3><p>Medium access control stops stations talking at once on a shared medium. <strong>CSMA:</strong> listen before sending. <strong>CSMA/CD (wired Ethernet):</strong> sense the medium; send while listening; on collision stop, send a jam signal, wait a random backoff, try again.</p></div><div class="c"><h3>CSMA/CA <span class="d">explain</span></h3><p>Wireless (Wi-Fi) cannot detect collisions (a radio cannot listen while it transmits; hidden nodes), so it <strong>avoids</strong> them: sense, wait a random backoff, send, wait for an <strong>ACK</strong>. Missing ACK means retransmit. Optional RTS/CTS.</p></div><div class="c"><h3>IBM Token Ring <span class="d">explain</span></h3><p>Stations take turns using a <strong>token</strong> that circulates the ring. Only the token holder may send. No collisions, predictable wait; but expensive and complex, replaced by switched Ethernet. Physically a star (MAU), logically a ring.</p></div><div class="c"><h3>Ethernet frame (idea only) <span class="d">define</span></h3><p>Ethernet carries data in <strong>frames</strong>. A frame holds the destination and source MAC addresses, a type or length field, the data and an error-check field (CRC). Know that, not the byte sizes.</p></div><p class="top"><a href="#toc">back to contents</a></p></section><section id="T20"><h2>20. Data encoding (NRZ and Manchester)</h2><p class="src">From: Mock 2 Q2d; mock 3 Q2a; Ndlovu 2023 Problem 58</p><div class="c"><h3>NRZ-L and NRZ-I <span class="d">draw</span></h3><p><strong>NRZ (Non-Return to Zero):</strong> the signal stays at one level for the whole bit and does not return to zero in the middle.</p>
+<ul>
+<li><strong>NRZ-L (level):</strong> the level gives the bit. Convention used here: <strong>0 = high (+), 1 = low (−)</strong>.</li>
+<li><strong>NRZ-I (invert):</strong> a <strong>1 inverts</strong> the level at the start of the bit, a <strong>0 keeps</strong> the level. Line assumed <strong>low</strong> before the first bit.</li>
+</ul>
+<p>Always <strong>state your convention</strong> (some books use 1 = high); marks are for a consistent, labelled drawing.</p>
+<pre class="text"><code>bits:            0       1       0       0       1       1       1       0       
+NRZ-L high       ‾‾‾‾‾‾‾‾|       |‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾|                       |‾‾‾‾‾‾‾
+   low                   |_______|               |_______________________|
+NRZ-I high               |‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾|       |‾‾‾‾‾‾‾|
+   low           ________|                       |_______|       |_______________</code></pre></div><div class="c"><h3>Manchester encoding <span class="d">draw</span></h3><p>Every bit has a <strong>transition in the middle</strong>. Convention (IEEE 802.3): <strong>0 = high to low, 1 = low to high</strong>.</p>
+<pre class="text"><code>bits:            1       0       1       0       
+Manchester high      |‾‾‾‾‾‾‾|       |‾‾‾‾‾‾‾|
+   low           ____|       |_______|       |___</code></pre>
+<p><strong>Advantage:</strong> the constant mid-bit transitions let the receiver recover the clock (<strong>self-clocking</strong>), and there is no long flat level. <strong>Disadvantage:</strong> needs twice the bandwidth of NRZ.</p></div><div class="c"><h3>Comparing NRZ and Manchester <span class="d">compare</span></h3><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>NRZ</th>
+<th>Manchester</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Transition</td>
+<td>Only when level or bit changes</td>
+<td>In the middle of every bit</td>
+</tr>
+<tr class="even">
+<td>Synchronisation</td>
+<td>Long runs of the same bit give no timing</td>
+<td>Self-clocking</td>
+</tr>
+<tr class="odd">
+<td>Bandwidth</td>
+<td>Lower</td>
+<td>Double</td>
+</tr>
+<tr class="even">
+<td>Use</td>
+<td>Simple links</td>
+<td>Early Ethernet</td>
+</tr>
+</tbody>
+</table></div><p class="top"><a href="#toc">back to contents</a></p></section>
+</main></body></html>
